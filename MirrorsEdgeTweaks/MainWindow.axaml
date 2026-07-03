@@ -1,26 +1,24 @@
 <Window x:Class="MirrorsEdgeTweaks.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:MirrorsEdgeTweaks"
-        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:behaviors="clr-namespace:MirrorsEdgeTweaks.Behaviors"
-        mc:Ignorable="d"
-        Style="{StaticResource MaterialDesignWindow}"
-        Background="{DynamicResource MaterialDesignPaper}"
-        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        xmlns:dialogHostAvalonia="clr-namespace:DialogHostAvalonia;assembly=DialogHost.Avalonia"
+        xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+        xmlns:vm="clr-namespace:MirrorsEdgeTweaks.ViewModels"
+        x:DataType="vm:MainViewModel"
         Title="Mirror's Edge Tweaks"
         Height="800" Width="650"
-        Loaded="Window_Loaded"
-        Icon="Icon.ico"
-        ResizeMode="CanMinimize"
+        Icon="avares://MirrorsEdgeTweaks/Icon.ico"
+        CanResize="False"
         IsEnabled="{Binding GameStatus.IsUiEnabled}"
         WindowStartupLocation="CenterScreen">
 
-    <materialDesign:DialogHost Identifier="RootDialog">
+    <dialogHostAvalonia:DialogHost Identifier="RootDialog">
     <Grid Margin="10">
-        <Grid x:Name="ContentRoot">
+        <!-- NOTE: replaces the WPF Grid.Style/DataTrigger that swapped in a BlurEffect while a game
+             is running; Avalonia has no DataTrigger, so a bound "blurred" Class + a Style in
+             App.axaml (Selector="Grid.blurred") supply the Effect instead. -->
+        <Grid x:Name="ContentRoot" Classes.blurred="{Binding GameStatus.IsGameRunning}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -28,27 +26,14 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Grid.Style>
-            <Style TargetType="Grid">
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding GameStatus.IsGameRunning}" Value="True">
-                        <Setter Property="Effect">
-                            <Setter.Value>
-                                <BlurEffect Radius="12" KernelType="Gaussian"/>
-                            </Setter.Value>
-                        </Setter>
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-        </Grid.Style>
 
         <DockPanel Grid.Row="0" Margin="0,0,0,10">
             <Button Command="{Binding SelectGameDirectoryCommand}"
                     Padding="10,5"
                     DockPanel.Dock="Right"
-                    Style="{StaticResource MaterialDesignOutlinedButton}">
+                    Classes="Outline">
                 <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="FolderSearchOutline"
+                    <materialIcons:MaterialIcon Kind="FolderSearchOutline"
                                              Margin="0,0,8,0"
                                              VerticalAlignment="Center"/>
                     <TextBlock Text="Select Game Directory"/>
@@ -67,65 +52,56 @@
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="5,0,0,10">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <materialDesign:PackIcon Kind="TagOutline"
+                <materialIcons:MaterialIcon Kind="TagOutline"
                                          VerticalAlignment="Center"
                                          Margin="0,0,5,0"
                                          Opacity="0.7"/>
                 <TextBlock Text="{Binding GameStatus.GameVersion}"
                            Opacity="0.7"/>
             </StackPanel>
-            <Separator Style="{StaticResource MaterialDesignLightSeparator}" Margin="16,0"/>
+            <Separator Margin="16,0"/>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <materialDesign:PackIcon Kind="FileDocumentOutline"
+                <materialIcons:MaterialIcon Kind="FileDocumentOutline"
                                          VerticalAlignment="Center"
                                          Margin="0,0,5,0"
                                          Opacity="0.7"/>
                 <TextBlock Text="{Binding GameStatus.ConfigStatus}"
                            Foreground="{Binding GameStatus.ConfigStatusForeground}"
                            Opacity="0.7"/>
-                <Button Style="{StaticResource MaterialDesignIconButton}"
-                        ToolTip="Select Config Directory (TdEngine.ini / TdInput.ini)"
+                <Button Classes="Flat"
+                        ToolTip.Tip="Select Config Directory (TdEngine.ini / TdInput.ini)"
                         Width="24" Height="24" Padding="2"
                         Margin="5,0,0,0"
                         Command="{Binding SelectConfigDirectoryCommand}">
-                    <materialDesign:PackIcon Kind="FolderSearchOutline" Width="16" Height="16"/>
+                    <materialIcons:MaterialIcon Kind="FolderSearchOutline" Width="16" Height="16"/>
                 </Button>
-                <Button ToolTip="Reset to Auto-Detected Config Directory"
+                <Button ToolTip.Tip="Reset to Auto-Detected Config Directory"
                         Width="24" Height="24" Padding="2"
                         Margin="0,0,0,0"
+                        Classes="Flat"
+                        IsVisible="{Binding GameStatus.HasCustomConfigDirectory}"
                         Command="{Binding ResetConfigDirectoryToAutoCommand}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignIconButton}">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding GameStatus.HasCustomConfigDirectory}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                    <materialDesign:PackIcon Kind="Restore" Width="16" Height="16"/>
+                    <materialIcons:MaterialIcon Kind="Restore" Width="16" Height="16"/>
                 </Button>
             </StackPanel>
         </StackPanel>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="5,10,0,30">
             <Button Command="{Binding LaunchGameCommand}"
-                    Style="{StaticResource MaterialDesignRaisedButton}"
                     Margin="0,0,10,0"
                     Height="28"
                     Padding="8,4">
                 <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="Play" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <materialIcons:MaterialIcon Kind="Play" VerticalAlignment="Center" Margin="0,0,6,0"/>
                     <TextBlock Text="Launch Game" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
             <Button Command="{Binding LaunchGameWithArgsCommand}"
-                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                    Classes="Outline"
                     Height="28"
                     Padding="8,4">
                 <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="Play" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <materialIcons:MaterialIcon Kind="Play" VerticalAlignment="Center" Margin="0,0,6,0"/>
                     <TextBlock Text="Launch Game w/ Args" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
@@ -137,23 +113,11 @@
                     Padding="0"
                     IsEnabled="{Binding GameStatus.IsMainTabEnabled}"
                     KeyboardNavigation.TabNavigation="None">
-            <TabControl.Resources>
-                <Style TargetType="TabItem" BasedOn="{StaticResource MaterialDesignTabItem}">
-                    <Setter Property="Background" Value="{DynamicResource PrimaryHueDarkBrush}"/>
-                    <Setter Property="Foreground" Value="{DynamicResource PrimaryHueDarkForegroundBrush}"/>
-                    <Style.Triggers>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidForegroundBrush}"/>
-                        </Trigger>
-                    </Style.Triggers>
-                </Style>
-            </TabControl.Resources>
 
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <materialDesign:PackIcon Kind="GamepadVariant"
+                        <materialIcons:MaterialIcon Kind="GamepadVariant"
                                                  Margin="0,0,6,0"/>
                         <TextBlock Text="Game Tweaks" FontWeight="Bold"/>
                     </StackPanel>
@@ -165,15 +129,8 @@
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                   behaviors:SmoothScrollBehavior.SmoothScroll="True"
                                   behaviors:SmoothScrollBehavior.FadeEdges="True"
-                                  Focusable="False">
-                        <ScrollViewer.Style>
-                            <Style TargetType="ScrollViewer" BasedOn="{StaticResource MaterialDesignScrollViewer}">
-                                <Style.Resources>
-                                    <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}" />
-                                </Style.Resources>
-                            </Style>
-                        </ScrollViewer.Style>
-                        <StackPanel TextElement.Foreground="Black" Margin="0,0,15,0" 
+                                  Focusable="False" Classes="ModernScrollBar">
+                        <StackPanel Margin="0,0,15,0" 
                                     IsEnabled="{Binding GameStatus.IsGameTweaksEnabled}"
                                     Focusable="False" KeyboardNavigation.TabNavigation="None">
 
@@ -195,18 +152,17 @@
                                            FontWeight="Bold" Margin="0,0,36,0"/>
                                 <ComboBox Grid.Column="1"
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding TdGameVersion.SelectedVersionIndex, Mode=TwoWay}">
                                     <ComboBoxItem Content="Original"/>
                                     <ComboBoxItem Content="TdGame Fix (by Keku)"/>
                                     <ComboBoxItem Content="Time Trials Timer Fix (by Nulaft)"/>
                                     <ComboBoxItem Content="TdGame Fix + Time Trials Timer Fix"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Mods.ShowTdGameVersionInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -220,11 +176,10 @@
                                            FontWeight="Bold" MinWidth="140" Margin="0,0,10,0"/>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                                     <Button Content="Install"
-                                            Command="{Binding Mods.InstallConsoleCommand}"
-                                            Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,10,0"/>
+                                            Command="{Binding Mods.InstallConsoleCommand}" Margin="0,0,10,0"/>
                                     <Button Content="Uninstall"
                                             Command="{Binding Mods.UninstallConsoleCommand}"
-                                            Style="{StaticResource MaterialDesignOutlinedButton}"/>
+                                            Classes="Outline"/>
                                     <Border Background="{DynamicResource MaterialDesignCardBackground}"
                                             BorderBrush="{DynamicResource MaterialDesignDivider}"
                                             BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="10,0,0,0"
@@ -234,11 +189,11 @@
                                                    Foreground="{Binding Console.ConsoleStatusForeground}"/>
                                     </Border>
                                 </StackPanel>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Mods.ShowConsoleInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -259,11 +214,10 @@
                                                    FontWeight="Bold" MinWidth="129" Margin="0,0,10,0"/>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                                             <Button Content="Install"
-                                                    Command="{Binding Mods.InstallTweaksScriptsCommand}"
-                                                    Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,10,0"/>
+                                                    Command="{Binding Mods.InstallTweaksScriptsCommand}" Margin="0,0,10,0"/>
                                             <Button Content="Uninstall"
                                                     Command="{Binding Mods.UninstallTweaksScriptsCommand}"
-                                                    Style="{StaticResource MaterialDesignOutlinedButton}"/>
+                                                    Classes="Outline"/>
                                             <Border Background="{DynamicResource MaterialDesignCardBackground}"
                                                     BorderBrush="{DynamicResource MaterialDesignDivider}"
                                                     BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="10,0,0,0"
@@ -273,11 +227,11 @@
                                                            Foreground="{Binding TweaksScripts.TweaksScriptsStatusForeground}"/>
                                             </Border>
                                         </StackPanel>
-                                        <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                                ToolTip="Information"
+                                        <Button Grid.Column="2" Classes="Flat"
+                                                ToolTip.Tip="Information"
                                                 Margin="5,0,0,0"
                                                 Command="{Binding Mods.ShowTweaksScriptsInfoCommand}">
-                                            <materialDesign:PackIcon Kind="Information" />
+                                            <materialIcons:MaterialIcon Kind="Information" />
                                         </Button>
                                     </Grid>
 
@@ -294,12 +248,11 @@
                                                 <Button Content="Install"
                                                         Command="{Binding Mods.InstallTweaksScriptsUICommand}"
                                                         IsEnabled="{Binding TweaksScripts.IsTweaksScriptsUIInstallEnabled}"
-                                                        ToolTip="{Binding TweaksScripts.TweaksScriptsUIInstallTooltip}"
-                                                        ToolTipService.ShowOnDisabled="True"
-                                                        Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,10,0"/>
+                                                        ToolTip.Tip="{Binding TweaksScripts.TweaksScriptsUIInstallTooltip}"
+                                                        ToolTip.ShowOnDisabled="True" Margin="0,0,10,0"/>
                                                 <Button Content="Uninstall"
                                                         Command="{Binding Mods.UninstallTweaksScriptsUICommand}"
-                                                        Style="{StaticResource MaterialDesignOutlinedButton}"/>
+                                                        Classes="Outline"/>
                                                 <Border Background="{DynamicResource MaterialDesignCardBackground}"
                                                         BorderBrush="{DynamicResource MaterialDesignDivider}"
                                                         BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="10,0,0,0"
@@ -309,23 +262,23 @@
                                                                Foreground="{Binding TweaksScripts.TweaksScriptsUIStatusForeground}"/>
                                                 </Border>
                                             </StackPanel>
-                                            <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                                    ToolTip="Information"
+                                            <Button Grid.Column="2" Classes="Flat"
+                                                    ToolTip.Tip="Information"
                                                     Margin="5,0,0,0"
                                                     Command="{Binding Mods.ShowTweaksScriptsUIInfoCommand}">
-                                                <materialDesign:PackIcon Kind="Information" />
+                                                <materialIcons:MaterialIcon Kind="Information" />
                                             </Button>
                                         </Grid>
                                         <TextBlock Text="Install 'Tweaks Scripts' first to enable Tweaks Scripts UI installation."
                                                    Margin="0,6,0,0"
                                                    FontSize="11"
                                                    Foreground="{DynamicResource MaterialDesignBodyLight}"
-                                                   Visibility="{Binding TweaksScripts.IsTweaksScriptsUIDependencyTextVisible, Converter={StaticResource BoolToVis}}"/>
+                                                   IsVisible="{Binding TweaksScripts.IsTweaksScriptsUIDependencyTextVisible}"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
 
-                            <Separator Margin="0,20" Style="{StaticResource MaterialDesignDarkSeparator}"/>
+                            <Separator Margin="0,20"/>
 
                             <!-- Patches Header -->
                             <Border Background="{DynamicResource PrimaryHueLightBrush}" 
@@ -345,12 +298,11 @@
                                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                                     <Button Content="Patch"
                                             Command="{Binding Patches.PatchConfigsCommand}"
-                                            IsEnabled="{Binding UnlockedConfigs.IsPatchConfigsEnabled}"
-                                            Style="{StaticResource MaterialDesignRaisedButton}" Width="70" Margin="0,0,10,0"/>
+                                            IsEnabled="{Binding UnlockedConfigs.IsPatchConfigsEnabled}" Width="70" Margin="0,0,10,0"/>
                                     <Button Content="Unpatch"
                                             Command="{Binding Patches.UnpatchConfigsCommand}"
                                             IsEnabled="{Binding UnlockedConfigs.IsUnpatchConfigsEnabled}"
-                                            Style="{StaticResource MaterialDesignOutlinedButton}" Width="87"/>
+                                            Classes="Outline" Width="87"/>
                                     <Border Background="{DynamicResource MaterialDesignCardBackground}"
                                             BorderBrush="{DynamicResource MaterialDesignDivider}"
                                             BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="10,0,0,0"
@@ -360,11 +312,11 @@
                                                    Foreground="{Binding UnlockedConfigs.UnlockedConfigsStatusForeground}"/>
                                     </Border>
                                 </StackPanel>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Patches.ShowUnlockedConfigsInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -386,25 +338,23 @@
                                              Grid.ColumnSpan="3"
                                              Margin="0,8,0,0"
                                              VerticalAlignment="Center"
-                                             Style="{StaticResource MaterialDesignTextBox}"
                                              Text="{Binding LaunchArguments.LaunchArguments, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             materialDesign:HintAssist.Hint="Enter launch arguments"/>
+                                             PlaceholderText="Enter launch arguments"/>
                                     <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal">
                                         <Button Content="Patch"
                                                 Command="{Binding LaunchArguments.ApplyLaunchArgumentsCommand}"
-                                                Style="{StaticResource MaterialDesignRaisedButton}"
                                                 Width="70"
                                                 Margin="0,0,10,0"/>
                                         <Button Content="Unpatch"
                                                 Command="{Binding LaunchArguments.ResetLaunchArgumentsCommand}"
-                                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                Classes="Outline"
                                                 Width="87"/>
                                     </StackPanel>
-                                    <Button Grid.Row="0" Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                            ToolTip="Information"
+                                    <Button Grid.Row="0" Grid.Column="2" Classes="Flat"
+                                            ToolTip.Tip="Information"
                                             Margin="5,0,0,0"
                                             Command="{Binding LaunchArguments.ShowLaunchArgumentsInfoCommand}">
-                                        <materialDesign:PackIcon Kind="Information" />
+                                        <materialIcons:MaterialIcon Kind="Information" />
                                     </Button>
                                 </Grid>
                                 <Grid Margin="0,8,0,0">
@@ -436,9 +386,7 @@
                                       IsExpanded="False"
                                       HorizontalAlignment="Stretch"
                                       Background="Transparent"
-                                      BorderThickness="0"
-                                      Style="{StaticResource MaterialDesignExpander}"
-                                      materialDesign:ExpanderAssist.HorizontalHeaderPadding="0">
+                                      BorderThickness="0">
                                 <Expander.Header>
                                     <TextBlock Text="Other Patches"
                                                FontWeight="SemiBold" FontSize="13"
@@ -457,11 +405,10 @@
                                                    FontWeight="Bold" MinWidth="140" Margin="0,0,10,0"/>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                                             <Button Content="Patch"
-                                                    Command="{Binding Patches.PatchLoggingCommand}"
-                                                    Style="{StaticResource MaterialDesignRaisedButton}" Width="70" Margin="0,0,10,0"/>
+                                                    Command="{Binding Patches.PatchLoggingCommand}" Width="70" Margin="0,0,10,0"/>
                                             <Button Content="Unpatch"
                                                     Command="{Binding Patches.UnpatchLoggingCommand}"
-                                                    Style="{StaticResource MaterialDesignOutlinedButton}" Width="87"/>
+                                                    Classes="Outline" Width="87"/>
                                             <Border Background="{DynamicResource MaterialDesignCardBackground}"
                                                     BorderBrush="{DynamicResource MaterialDesignDivider}"
                                                     BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="10,0,0,0"
@@ -472,11 +419,11 @@
                                                            Foreground="{Binding Patches.LoggingPatchStatusForeground}"/>
                                             </Border>
                                         </StackPanel>
-                                        <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                                ToolTip="Information"
+                                        <Button Grid.Column="2" Classes="Flat"
+                                                ToolTip.Tip="Information"
                                                 Margin="5,0,0,0"
                                                 Command="{Binding Patches.ShowLoggingInfoCommand}">
-                                            <materialDesign:PackIcon Kind="Information" />
+                                            <materialIcons:MaterialIcon Kind="Information" />
                                         </Button>
                                     </Grid>
 
@@ -491,11 +438,10 @@
                                                    FontWeight="Bold" MinWidth="140" Margin="0,0,10,0"/>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                                             <Button Content="Patch"
-                                                    Command="{Binding Patches.PatchMultiInstanceCommand}"
-                                                    Style="{StaticResource MaterialDesignRaisedButton}" Width="70" Margin="0,0,10,0"/>
+                                                    Command="{Binding Patches.PatchMultiInstanceCommand}" Width="70" Margin="0,0,10,0"/>
                                             <Button Content="Unpatch"
                                                     Command="{Binding Patches.UnpatchMultiInstanceCommand}"
-                                                    Style="{StaticResource MaterialDesignOutlinedButton}" Width="87"/>
+                                                    Classes="Outline" Width="87"/>
                                             <Border Background="{DynamicResource MaterialDesignCardBackground}"
                                                     BorderBrush="{DynamicResource MaterialDesignDivider}"
                                                     BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="10,0,0,0"
@@ -506,11 +452,11 @@
                                                            Foreground="{Binding Patches.MultiInstancePatchStatusForeground}"/>
                                             </Border>
                                         </StackPanel>
-                                        <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                                ToolTip="Information"
+                                        <Button Grid.Column="2" Classes="Flat"
+                                                ToolTip.Tip="Information"
                                                 Margin="5,0,0,0"
                                                 Command="{Binding Patches.ShowMultiInstanceInfoCommand}">
-                                            <materialDesign:PackIcon Kind="Information" />
+                                            <materialIcons:MaterialIcon Kind="Information" />
                                         </Button>
                                     </Grid>
 
@@ -525,11 +471,10 @@
                                                    FontWeight="Bold" MinWidth="140" Margin="0,0,10,0"/>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                                             <Button Content="Patch"
-                                                    Command="{Binding Patches.PatchAmbiguousBypassCommand}"
-                                                    Style="{StaticResource MaterialDesignRaisedButton}" Width="70" Margin="0,0,10,0"/>
+                                                    Command="{Binding Patches.PatchAmbiguousBypassCommand}" Width="70" Margin="0,0,10,0"/>
                                             <Button Content="Unpatch"
                                                     Command="{Binding Patches.UnpatchAmbiguousBypassCommand}"
-                                                    Style="{StaticResource MaterialDesignOutlinedButton}" Width="87"/>
+                                                    Classes="Outline" Width="87"/>
                                             <Border Background="{DynamicResource MaterialDesignCardBackground}"
                                                     BorderBrush="{DynamicResource MaterialDesignDivider}"
                                                     BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="10,0,0,0"
@@ -540,18 +485,18 @@
                                                            Foreground="{Binding Patches.AmbiguousBypassPatchStatusForeground}"/>
                                             </Border>
                                         </StackPanel>
-                                        <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                                ToolTip="Information"
+                                        <Button Grid.Column="2" Classes="Flat"
+                                                ToolTip.Tip="Information"
                                                 Margin="5,0,0,0"
                                                 Command="{Binding Patches.ShowAmbiguousBypassInfoCommand}">
-                                            <materialDesign:PackIcon Kind="Information" />
+                                            <materialIcons:MaterialIcon Kind="Information" />
                                         </Button>
                                     </Grid>
 
                                 </StackPanel>
                             </Expander>
                             
-                            <Separator Margin="0,20" Style="{StaticResource MaterialDesignDarkSeparator}"/>
+                            <Separator Margin="0,20"/>
                             
                             <!-- Audio Settings Header -->
                             <Border Background="{DynamicResource PrimaryHueLightBrush}" 
@@ -571,7 +516,6 @@
                                            FontWeight="Bold" Margin="0,0,36,0" Foreground="Black"/>
                                 <ComboBox Grid.Column="1"
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           Foreground="Black"
                                           SelectedIndex="{Binding Language.SelectedLanguageIndex, Mode=TwoWay}">
                                     <ComboBoxItem Content="Čeština (CZE)" Foreground="Black"/>
@@ -589,11 +533,11 @@
                                     <ComboBoxItem Content="日本語 (JPN)" Foreground="Black"/>
                                     <ComboBoxItem Content="简体中文 (CHS)" Foreground="Black"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Language.ShowGameLanguageInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -608,18 +552,17 @@
                                            FontWeight="Bold" Margin="0,0,43,0" Foreground="Black"/>
                                 <ComboBox Grid.Column="1"
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           Foreground="Black"
                                           SelectedIndex="{Binding Audio.SelectedAudioBackendIndex, Mode=TwoWay}">
                                     <ComboBoxItem Content="OpenAL (default)" Foreground="Black"/>
                                     <ComboBoxItem Content="OpenAL Soft (modern)" Foreground="Black"/>
                                     <ComboBoxItem Content="OpenAL Soft (HRTF)" Foreground="Black"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Audio.ShowAudioBackendInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                         </StackPanel>
@@ -631,8 +574,8 @@
                             <RowDefinition Height="5*"/>
                         </Grid.RowDefinitions>
                         <Rectangle Grid.Row="0"
-                                   Style="{StaticResource FadeOverlayRectStyle}"
-                                   Tag="{Binding ElementName=GameTweaksScrollViewer, Path=(behaviors:SmoothScrollBehavior.ShowTopFade)}">
+                                   Classes="fadeOverlay"
+                                   Classes.visible="{Binding ElementName=GameTweaksScrollViewer, Path=(behaviors:SmoothScrollBehavior.ShowTopFade)}">
                             <Rectangle.Fill>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                     <GradientStop Color="White" Offset="0"/>
@@ -641,8 +584,8 @@
                             </Rectangle.Fill>
                         </Rectangle>
                         <Rectangle Grid.Row="2"
-                                   Style="{StaticResource FadeOverlayRectStyle}"
-                                   Tag="{Binding ElementName=GameTweaksScrollViewer, Path=(behaviors:SmoothScrollBehavior.ShowBottomFade)}">
+                                   Classes="fadeOverlay"
+                                   Classes.visible="{Binding ElementName=GameTweaksScrollViewer, Path=(behaviors:SmoothScrollBehavior.ShowBottomFade)}">
                             <Rectangle.Fill>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                     <GradientStop Color="Transparent" Offset="0"/>
@@ -658,7 +601,7 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <materialDesign:PackIcon Kind="Monitor" Margin="0,0,6,0"/>
+                        <materialIcons:MaterialIcon Kind="Monitor" Margin="0,0,6,0"/>
                         <TextBlock Text="Graphics Tweaks" FontWeight="Bold"/>
                     </StackPanel>
                 </TabItem.Header>
@@ -668,15 +611,8 @@
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                   behaviors:SmoothScrollBehavior.SmoothScroll="True"
                                   behaviors:SmoothScrollBehavior.FadeEdges="True"
-                                  Focusable="False">
-                        <ScrollViewer.Style>
-                            <Style TargetType="ScrollViewer" BasedOn="{StaticResource MaterialDesignScrollViewer}">
-                                <Style.Resources>
-                                    <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}" />
-                                </Style.Resources>
-                            </Style>
-                        </ScrollViewer.Style>
-                        <StackPanel TextElement.Foreground="Black" Margin="0,0,15,0" 
+                                  Focusable="False" Classes="ModernScrollBar">
+                        <StackPanel Margin="0,0,15,0" 
                                     Focusable="False" KeyboardNavigation.TabNavigation="None">
                             
                             <!-- Video Settings Header -->
@@ -709,7 +645,6 @@
                                             <TextBlock Text="Field of Vision (FOV)" FontWeight="Bold" Margin="0,0,0,10"/>
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBox Width="80"
-                                                         Style="{StaticResource MaterialDesignTextBox}"
                                                          Text="{Binding Graphics.NewFovValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                 <TextBlock Margin="10,0,0,0" VerticalAlignment="Center">
                                                     <Run Text="Current: "/>
@@ -726,14 +661,13 @@
                                             <Button Content="Apply"
                                                 Command="{Binding Graphics.ApplyFovCommand}"
                                                 Padding="20,10"
-                                                Height="38"
-                                                Style="{StaticResource MaterialDesignRaisedButton}"/>
-                                            <Button Style="{StaticResource MaterialDesignIconButton}"
-                                                    ToolTip="Information"
+                                                Height="38"/>
+                                            <Button Classes="Flat"
+                                                    ToolTip.Tip="Information"
                                                     Margin="5,0,0,0"
                                                     VerticalAlignment="Center"
                                                     Command="{Binding Graphics.ShowFovInfoCommand}">
-                                                <materialDesign:PackIcon Kind="Information" />
+                                                <materialIcons:MaterialIcon Kind="Information" />
                                             </Button>
                                         </StackPanel>
                                     </Grid>
@@ -764,12 +698,16 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Resolution:" VerticalAlignment="Center"
                                            FontWeight="Bold" Margin="0,0,20,0"/>
-                                <ComboBox Grid.Column="1" 
-                                          VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}" Margin="0,0,0,0"
+                                <ComboBox Grid.Column="1"
+                                          VerticalAlignment="Center" Margin="0,0,0,0"
                                           ItemsSource="{Binding Graphics.Resolutions}"
-                                          DisplayMemberPath="DisplayText"
-                                          SelectedItem="{Binding Graphics.SelectedResolution, Mode=TwoWay}"/>
+                                          SelectedItem="{Binding Graphics.SelectedResolution, Mode=TwoWay}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding DisplayText}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
                                 <Border Grid.Column="2" Background="{DynamicResource MaterialDesignCardBackground}"
                                         BorderBrush="{DynamicResource MaterialDesignDivider}"
                                         BorderThickness="1" CornerRadius="4" Padding="8,4" Margin="10,0,0,0"
@@ -778,12 +716,12 @@
                                                FontSize="12" FontWeight="SemiBold"
                                                Foreground="{Binding Graphics.HighResFixStatusForeground}"/>
                                 </Border>
-                                <Button Grid.Column="3" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="3" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         VerticalAlignment="Center"
                                         Command="{Binding Graphics.ShowHighResFixInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -804,11 +742,11 @@
                                         Value="{Binding Graphics.RenderResolutionPercent, Mode=TwoWay}"/>
                                 <TextBlock Grid.Column="2" 
                                            Text="{Binding Graphics.RenderResolutionPercent, StringFormat={}{0:F0}%}" VerticalAlignment="Center" Margin="10,0,0,0" MinWidth="45"/>
-                                <Button Grid.Column="3" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="3" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowRenderResolutionInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -823,17 +761,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.VSync.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowVSyncInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -850,9 +787,8 @@
                                                FontWeight="Bold" Margin="0,0,20,0"/>
                                     <TextBox Grid.Column="1" 
                                              VerticalAlignment="Center"
-                                             Style="{StaticResource MaterialDesignTextBox}"
                                              Text="{Binding Graphics.FpsLimitInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             materialDesign:HintAssist.Hint="1-2000"/>
+                                             PlaceholderText="1-2000"/>
                                     <Border Grid.Column="2" Background="{DynamicResource MaterialDesignCardBackground}"
                                             BorderBrush="{DynamicResource MaterialDesignDivider}"
                                             BorderThickness="1" CornerRadius="4" Padding="8,4" Margin="10,0,0,0"
@@ -861,21 +797,20 @@
                                                    FontSize="12" FontWeight="SemiBold"
                                                    Foreground="{Binding Graphics.FpsLimitStatusForeground}"/>
                                     </Border>
-                                    <Button Grid.Column="3" Style="{StaticResource MaterialDesignIconButton}"
-                                            ToolTip="Information"
+                                    <Button Grid.Column="3" Classes="Flat"
+                                            ToolTip.Tip="Information"
                                             Margin="5,0,0,0"
                                             VerticalAlignment="Center"
                                             Command="{Binding Graphics.ShowFpsLimitInfoCommand}">
-                                        <materialDesign:PackIcon Kind="Information" />
+                                        <materialIcons:MaterialIcon Kind="Information" />
                                     </Button>
                                 </Grid>
                                 <StackPanel Orientation="Horizontal" Margin="190,0,0,10">
-                                    <Button Content="Apply" 
-                                            Style="{StaticResource MaterialDesignRaisedButton}"
+                                    <Button Content="Apply"
                                             Command="{Binding Graphics.ApplyFpsLimitCommand}"
                                             Margin="0,0,10,0"/>
                                     <Button Content="Remove Limit" 
-                                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                                            Classes="Outline"
                                             Command="{Binding Graphics.RemoveFpsLimitCommand}"/>
                                 </StackPanel>
                             </StackPanel>
@@ -891,7 +826,6 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.AntiAliasingIndex, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Off"/>
@@ -901,11 +835,11 @@
                                     <ComboBoxItem Content="8xQ"/>
                                     <ComboBoxItem Content="16xQ"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowAntiAliasingInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -920,17 +854,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.PhysX.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowPhysXInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -946,21 +879,19 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <TextBox Grid.Column="1" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Text="{Binding Graphics.PhysXFpsInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                 <Button Grid.Column="2" Content="Apply"
-                                        Style="{StaticResource MaterialDesignRaisedButton}"
                                         Margin="10,0,0,0"
                                         Command="{Binding Graphics.ApplyPhysXFpsCommand}"/>
-                                <Button Grid.Column="3" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="3" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowPhysXFpsInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
-                            <Separator Margin="0,20" Style="{StaticResource MaterialDesignDarkSeparator}"/>
+                            <Separator Margin="0,20"/>
 
                             <!-- Quality Presets Header -->
                             <Border Background="{DynamicResource PrimaryHueLightBrush}" 
@@ -982,21 +913,20 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.TextureDetailIndex, Mode=TwoWay}"
 >
-                                    <ComboBoxItem Content="Custom" IsEnabled="False" Visibility="{Binding Graphics.IsTextureDetailCustomVisible, Converter={StaticResource BoolToVis}}"/>
+                                    <ComboBoxItem Content="Custom" IsEnabled="False" IsVisible="{Binding Graphics.IsTextureDetailCustomVisible}"/>
                                     <ComboBoxItem Content="Lowest"/>
                                     <ComboBoxItem Content="Low"/>
                                     <ComboBoxItem Content="Medium"/>
                                     <ComboBoxItem Content="High"/>
                                     <ComboBoxItem Content="Highest"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowTextureDetailInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1011,24 +941,23 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.GraphicsQualityIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="Custom" IsEnabled="False" Visibility="{Binding Graphics.IsGraphicsQualityCustomVisible, Converter={StaticResource BoolToVis}}"/>
+                                    <ComboBoxItem Content="Custom" IsEnabled="False" IsVisible="{Binding Graphics.IsGraphicsQualityCustomVisible}"/>
                                     <ComboBoxItem Content="Lowest"/>
                                     <ComboBoxItem Content="Low"/>
                                     <ComboBoxItem Content="Medium"/>
                                     <ComboBoxItem Content="High"/>
                                     <ComboBoxItem Content="Highest"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowGraphicsQualityInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
-                            <Separator Margin="0,20" Style="{StaticResource MaterialDesignDarkSeparator}"/>
+                            <Separator Margin="0,20"/>
 
                             <!-- Individual Settings Header -->
                             <Border Background="{DynamicResource PrimaryHueLightBrush}" 
@@ -1050,7 +979,6 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.Anisotropic.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Off"/>
@@ -1059,11 +987,11 @@
                                     <ComboBoxItem Content="8x"/>
                                     <ComboBoxItem Content="16x"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowAnisotropicFilteringInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1078,17 +1006,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.StaticDecals.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowStaticDecalsInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1103,17 +1030,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.DynamicDecals.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowDynamicDecalsInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1128,17 +1054,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.RadialBlur.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowRadialBlurInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1153,17 +1078,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.StreakEffectIndex, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowStreakEffectInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1178,17 +1102,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.BloomDoF.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowBloomDoFInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1203,17 +1126,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.LensFlare.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowLensFlareInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1228,17 +1150,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.DynamicLights.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowDynamicLightsInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1253,17 +1174,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.DynamicShadows.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowDynamicShadowsInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1278,17 +1198,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.HqDynamicShadows.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowHqDynamicShadowsInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1303,17 +1222,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.Lightmaps.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowLightmapsInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1328,17 +1246,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.SunHaze.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowSunHazeInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1353,17 +1270,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.ToneMapping.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowToneMappingInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -1378,21 +1294,20 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.TextureManagement.Index, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Modern"/>
                                     <ComboBoxItem Content="Default"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowTextureManagementInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
-                            <Separator Margin="0,20" Style="{StaticResource MaterialDesignDarkSeparator}"/>
+                            <Separator Margin="0,20"/>
 
                             <!-- LOD Settings Header -->
                             <Border Background="{DynamicResource PrimaryHueLightBrush}" 
@@ -1412,19 +1327,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <TextBox Grid.Column="1" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Text="{Binding Graphics.MinLodText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         materialDesign:HintAssist.Hint="1 - 4096"
+                                         PlaceholderText="1 - 4096"
                                          Margin="0,0,10,0"/>
-                                <Button Grid.Column="2" Content="Apply" 
-                                        Style="{StaticResource MaterialDesignRaisedButton}"
+                                <Button Grid.Column="2" Content="Apply"
                                         Command="{Binding Graphics.ApplyMinLodCommand}"
                                         VerticalAlignment="Center"
                                         Margin="0,0,5,0"/>
-                                <Button Grid.Column="3" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="3" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Command="{Binding Graphics.ShowMinLodInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1439,19 +1352,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <TextBox Grid.Column="1" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Text="{Binding Graphics.MaxLodText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         materialDesign:HintAssist.Hint="1 - 4096"
+                                         PlaceholderText="1 - 4096"
                                          Margin="0,0,10,0"/>
-                                <Button Grid.Column="2" Content="Apply" 
-                                        Style="{StaticResource MaterialDesignRaisedButton}"
+                                <Button Grid.Column="2" Content="Apply"
                                         Command="{Binding Graphics.ApplyMaxLodCommand}"
                                         VerticalAlignment="Center"
                                         Margin="0,0,5,0"/>
-                                <Button Grid.Column="3" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="3" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Command="{Binding Graphics.ShowMaxLodInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1466,23 +1377,21 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <TextBox Grid.Column="1" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Text="{Binding Graphics.LodBiasText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         materialDesign:HintAssist.Hint="0 - 12"
+                                         PlaceholderText="0 - 12"
                                          Margin="0,0,10,0"/>
-                                <Button Grid.Column="2" Content="Apply" 
-                                        Style="{StaticResource MaterialDesignRaisedButton}"
+                                <Button Grid.Column="2" Content="Apply"
                                         Command="{Binding Graphics.ApplyLodBiasCommand}"
                                         VerticalAlignment="Center"
                                         Margin="0,0,5,0"/>
-                                <Button Grid.Column="3" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="3" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Command="{Binding Graphics.ShowLodBiasInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
-                            <Separator Margin="0,20" Style="{StaticResource MaterialDesignDarkSeparator}"/>
+                            <Separator Margin="0,20"/>
 
                             <!-- Shaders Header -->
                             <Border Background="{DynamicResource PrimaryHueLightBrush}" 
@@ -1502,17 +1411,16 @@
                                            FontWeight="Bold" Margin="0,0,20,0"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           SelectedIndex="{Binding Graphics.ToneMapperIndex, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Original"/>
                                     <ComboBoxItem Content="Faithful Luma"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowToneMapperInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                         </StackPanel>
@@ -1524,8 +1432,8 @@
                             <RowDefinition Height="5*"/>
                         </Grid.RowDefinitions>
                         <Rectangle Grid.Row="0"
-                                   Style="{StaticResource FadeOverlayRectStyle}"
-                                   Tag="{Binding ElementName=GraphicsTweaksScrollViewer, Path=(behaviors:SmoothScrollBehavior.ShowTopFade)}">
+                                   Classes="fadeOverlay"
+                                   Classes.visible="{Binding ElementName=GraphicsTweaksScrollViewer, Path=(behaviors:SmoothScrollBehavior.ShowTopFade)}">
                             <Rectangle.Fill>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                     <GradientStop Color="White" Offset="0"/>
@@ -1534,8 +1442,8 @@
                             </Rectangle.Fill>
                         </Rectangle>
                         <Rectangle Grid.Row="2"
-                                   Style="{StaticResource FadeOverlayRectStyle}"
-                                   Tag="{Binding ElementName=GraphicsTweaksScrollViewer, Path=(behaviors:SmoothScrollBehavior.ShowBottomFade)}">
+                                   Classes="fadeOverlay"
+                                   Classes.visible="{Binding ElementName=GraphicsTweaksScrollViewer, Path=(behaviors:SmoothScrollBehavior.ShowBottomFade)}">
                             <Rectangle.Fill>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                     <GradientStop Color="Transparent" Offset="0"/>
@@ -1551,7 +1459,7 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <materialDesign:PackIcon Kind="Tune" Margin="0,0,6,0"/>
+                        <materialIcons:MaterialIcon Kind="Tune" Margin="0,0,6,0"/>
                         <TextBlock Text="Other Tweaks" FontWeight="Bold"/>
                     </StackPanel>
                 </TabItem.Header>
@@ -1561,14 +1469,7 @@
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                   behaviors:SmoothScrollBehavior.SmoothScroll="True"
                                   behaviors:SmoothScrollBehavior.FadeEdges="True"
-                                  Focusable="False">
-                        <ScrollViewer.Style>
-                            <Style TargetType="ScrollViewer" BasedOn="{StaticResource MaterialDesignScrollViewer}">
-                                <Style.Resources>
-                                    <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}" />
-                                </Style.Resources>
-                            </Style>
-                        </ScrollViewer.Style>
+                                  Focusable="False" Classes="ModernScrollBar">
                         <StackPanel Margin="0,0,15,0" Focusable="False" KeyboardNavigation.TabNavigation="None">
                             <!-- Input Settings Header -->
                             <Border Background="{DynamicResource PrimaryHueLightBrush}" 
@@ -1587,18 +1488,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           Foreground="Black"
                                           SelectedIndex="{Binding Input.MouseSmoothingIndex, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled" Foreground="Black"/>
                                     <ComboBoxItem Content="Disabled" Foreground="Black"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Input.ShowMouseSmoothingInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1612,18 +1512,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           Foreground="Black"
                                           SelectedIndex="{Binding Input.UniformSensitivityIndex, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled" Foreground="Black"/>
                                     <ComboBoxItem Content="Disabled" Foreground="Black"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Input.ShowUniformSensitivityInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1639,33 +1538,30 @@
                                     <TextBox                                             Text="{Binding Input.Dpi, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                              Width="64" 
                                              VerticalAlignment="Center"
-                                             Style="{StaticResource MaterialDesignTextBox}"
-                                             materialDesign:HintAssist.Hint="DPI"
+                                             PlaceholderText="DPI"
                                              Foreground="Black"
                                              Margin="0,0,10,0"/>
                                     <TextBox                                             Text="{Binding Input.Cm360, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                              Width="64" 
                                              VerticalAlignment="Center"
-                                             Style="{StaticResource MaterialDesignTextBox}"
-                                             materialDesign:HintAssist.Hint="360° (cm)"
+                                             PlaceholderText="360° (cm)"
                                              Foreground="Black"
                                              Margin="0,0,10,0"/>
-                                    <Button Content="Apply" 
-                                            Style="{StaticResource MaterialDesignRaisedButton}"
+                                    <Button Content="Apply"
                                             VerticalAlignment="Center"
                                             Margin="0,0,10,0"
                                             Command="{Binding Input.ApplyCm360Command}"/>
                                     <Button Content="Reset" 
-                                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                                            Classes="Outline"
                                             VerticalAlignment="Center"
                                             Margin="0,0,0,0"
                                             Command="{Binding Input.ResetCm360Command}"/>
                                 </StackPanel>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Input.ShowCm360InfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1679,23 +1575,22 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <ComboBox Grid.Column="1" 
                                           VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           Foreground="Black"
                                           SelectedIndex="{Binding Input.GamepadButtonsIndex, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Xbox" Foreground="Black"/>
                                     <ComboBoxItem Content="PS3" Foreground="Black"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Input.ShowGamepadButtonsInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
                             <!-- Separator -->
-                            <Separator Margin="0,20" Style="{StaticResource MaterialDesignDarkSeparator}"/>
+                            <Separator Margin="0,20"/>
                             
                             <!-- Custom Keybinds Header -->
                             <Border Background="{DynamicResource PrimaryHueLightBrush}" 
@@ -1715,19 +1610,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="RestartLevelKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.RestartLevel.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.RestartLevel.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1742,19 +1635,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="LoadLastCheckpointKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.LoadLastCheckpoint.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.LoadLastCheckpoint.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1769,19 +1660,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="RestartTimeTrialKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.RestartTimeTrial.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.RestartTimeTrial.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1796,19 +1685,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="ResetReactionTimeKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.ResetReactionTime.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.ResetReactionTime.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1823,19 +1710,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="GodModeKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.GodMode.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.GodMode.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1850,19 +1735,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="KillBotsKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.KillBots.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.KillBots.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1877,19 +1760,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="ThirdPersonKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.ThirdPerson.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.ThirdPerson.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1904,19 +1785,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="ToggleHUDKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.ToggleHUD.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.ToggleHUD.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1931,19 +1810,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="FPSIndicatorKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.FPSIndicator.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.FPSIndicator.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1958,19 +1835,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="LevelStatsKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.LevelStats.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.LevelStats.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -1985,19 +1860,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="TriggersVolumesKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.TriggersVolumes.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.TriggersVolumes.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -2012,24 +1885,22 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="ShowCollisionKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.ShowCollision.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.ShowCollision.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
                             <!-- Separator -->
-                            <Separator Margin="0,20" Style="{StaticResource MaterialDesignDarkSeparator}"/>
+                            <Separator Margin="0,20"/>
                             
                             <!-- Cheat/Trainer Keybinds Section Header -->
                             <Border Background="{DynamicResource PrimaryHueLightBrush}" 
@@ -2049,19 +1920,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="NoclipKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.Noclip.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.Noclip.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -2076,19 +1945,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="SaveStateKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.SaveState.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.SaveState.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -2103,19 +1970,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="LoadSavedStateKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.LoadSavedState.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.LoadSavedState.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -2130,19 +1995,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="SaveTimerLocationKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.SaveTimerLocation.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.SaveTimerLocation.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -2157,23 +2020,21 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="DeleteViewedActorKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.DeleteViewedActor.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.DeleteViewedActor.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
-                            <Separator Margin="0,20" Style="{StaticResource MaterialDesignDarkSeparator}"/>
+                            <Separator Margin="0,20"/>
 
                             <!-- Macro Keybinds Header -->
                             <Border Background="{DynamicResource PrimaryHueLightBrush}" 
@@ -2193,19 +2054,17 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="ScrollDownMacroKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.ScrollDownMacro.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.ScrollDownMacro.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -2220,24 +2079,22 @@
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <TextBox x:Name="ScrollUpMacroKeyTextBox" Grid.Column="1" Text="{Binding Keybinds.ScrollUpMacro.DisplayKey, Mode=OneWay}" 
                                          VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
                                          Foreground="Black"
-                                         materialDesign:HintAssist.Hint="Click to set keybind"
+                                         PlaceholderText="Click to set keybind"
                                          IsReadOnly="True"
-                                         IsReadOnlyCaretVisible="False"
                                          Focusable="False"
                                          Cursor="Hand"
-                                         PreviewMouseLeftButtonDown="KeybindField_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                         PointerPressed="KeybindField_Click"/>
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Keybinds.ScrollUpMacro.ShowInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
                             <!-- Separator -->
-                            <Separator Margin="0,20" Style="{StaticResource MaterialDesignDarkSeparator}"/>
+                            <Separator Margin="0,20"/>
                             
                             <!-- Initialisation Settings Section Header -->
                             <Border Background="{DynamicResource PrimaryHueLightBrush}" 
@@ -2256,18 +2113,17 @@
                                 <TextBlock Grid.Column="0" Text="Intro Video:" VerticalAlignment="Center"
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <ComboBox Grid.Column="1"                                          VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           Foreground="Black"
                                           SelectedIndex="{Binding Init.IntroVideoIndex, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled" Foreground="Black"/>
                                     <ComboBoxItem Content="Disabled" Foreground="Black"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Init.ShowIntroVideoInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -2281,18 +2137,17 @@
                                 <TextBlock Grid.Column="0" Text="Main Menu Delay:" VerticalAlignment="Center"
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <ComboBox Grid.Column="1"                                          VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           Foreground="Black"
                                           SelectedIndex="{Binding Init.MainMenuDelayIndex, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Enabled" Foreground="Black"/>
                                     <ComboBoxItem Content="Disabled" Foreground="Black"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Init.ShowMainMenuDelayInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                             
@@ -2306,7 +2161,6 @@
                                 <TextBlock Grid.Column="0" Text="Time Trial Countdown:" VerticalAlignment="Center"
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <ComboBox Grid.Column="1"                                          VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           Foreground="Black"
                                           SelectedIndex="{Binding Init.TimeTrialCountdownIndex, Mode=TwoWay}"
 >
@@ -2315,11 +2169,11 @@
                                     <ComboBoxItem Content="2 seconds (starts on 'Set' message)" Foreground="Black"/>
                                     <ComboBoxItem Content="1 second (starts on 'Go' message)" Foreground="Black"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Init.ShowTimeTrialCountdownInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
@@ -2333,22 +2187,21 @@
                                 <TextBlock Grid.Column="0" Text="Skip Online Check:" VerticalAlignment="Center"
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <ComboBox Grid.Column="1"                                          VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           Foreground="Black"
                                           SelectedIndex="{Binding Init.SkipOnlineIndex, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Disabled" Foreground="Black"/>
                                     <ComboBoxItem Content="Enabled" Foreground="Black"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding Init.ShowSkipOnlineCheckInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
 
-                            <Separator Margin="0,20" Style="{StaticResource MaterialDesignDarkSeparator}"/>
+                            <Separator Margin="0,20"/>
 
                             <!-- Community Mods Header -->
                             <Border Background="{DynamicResource PrimaryHueLightBrush}" 
@@ -2367,18 +2220,17 @@
                                 <TextBlock Grid.Column="0" Text="Cinematic Faith Model:" VerticalAlignment="Center"
                                            FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
                                 <ComboBox Grid.Column="1"                                          VerticalAlignment="Center"
-                                          Style="{StaticResource MaterialDesignComboBox}"
                                           Foreground="Black"
                                           SelectedIndex="{Binding CommunityMods.CinematicFaithIndex, Mode=TwoWay}"
 >
                                     <ComboBoxItem Content="Disabled" Foreground="Black"/>
                                     <ComboBoxItem Content="Enabled" Foreground="Black"/>
                                 </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Information"
+                                <Button Grid.Column="2" Classes="Flat"
+                                        ToolTip.Tip="Information"
                                         Margin="5,0,0,0"
                                         Command="{Binding CommunityMods.ShowCinematicFaithInfoCommand}">
-                                    <materialDesign:PackIcon Kind="Information" />
+                                    <materialIcons:MaterialIcon Kind="Information" />
                                 </Button>
                             </Grid>
                         </StackPanel>
@@ -2390,8 +2242,8 @@
                             <RowDefinition Height="5*"/>
                         </Grid.RowDefinitions>
                         <Rectangle Grid.Row="0"
-                                   Style="{StaticResource FadeOverlayRectStyle}"
-                                   Tag="{Binding ElementName=OtherTweaksScrollViewer, Path=(behaviors:SmoothScrollBehavior.ShowTopFade)}">
+                                   Classes="fadeOverlay"
+                                   Classes.visible="{Binding ElementName=OtherTweaksScrollViewer, Path=(behaviors:SmoothScrollBehavior.ShowTopFade)}">
                             <Rectangle.Fill>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                     <GradientStop Color="White" Offset="0"/>
@@ -2400,8 +2252,8 @@
                             </Rectangle.Fill>
                         </Rectangle>
                         <Rectangle Grid.Row="2"
-                                   Style="{StaticResource FadeOverlayRectStyle}"
-                                   Tag="{Binding ElementName=OtherTweaksScrollViewer, Path=(behaviors:SmoothScrollBehavior.ShowBottomFade)}">
+                                   Classes="fadeOverlay"
+                                   Classes.visible="{Binding ElementName=OtherTweaksScrollViewer, Path=(behaviors:SmoothScrollBehavior.ShowBottomFade)}">
                             <Rectangle.Fill>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                     <GradientStop Color="Transparent" Offset="0"/>
@@ -2416,29 +2268,33 @@
         </TabControl>
         </Border>
 
-        <StatusBar Grid.Row="4" BorderThickness="0">
-            <StatusBarItem VerticalAlignment="Center">
-                <TextBlock Text="{Binding GameStatus.Status}"
-                           VerticalAlignment="Center"/>
-            </StatusBarItem>
-            <StatusBarItem HorizontalAlignment="Right" VerticalAlignment="Center">
-                <ProgressBar Value="{Binding DownloadProgress.DownloadProgressValue}"
-                             IsIndeterminate="{Binding DownloadProgress.IsDownloadProgressIndeterminate}"
-                             Width="150" Height="12"
-                             Visibility="{Binding DownloadProgress.IsDownloadProgressVisible, Converter={StaticResource BoolToVis}}"
-                             VerticalAlignment="Center"/>
-            </StatusBarItem>
-        </StatusBar>
+        <!-- NOTE: Avalonia has no StatusBar/StatusBarItem controls (WPF-only); replaced with a
+             two-column Grid that reproduces the same left-status / right-progress-bar layout. -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{Binding GameStatus.Status}"
+                       VerticalAlignment="Center"/>
+            <ProgressBar Grid.Column="1"
+                         Value="{Binding DownloadProgress.DownloadProgressValue}"
+                         IsIndeterminate="{Binding DownloadProgress.IsDownloadProgressIndeterminate}"
+                         Width="150" Height="12"
+                         IsVisible="{Binding DownloadProgress.IsDownloadProgressVisible}"
+                         HorizontalAlignment="Right"
+                         VerticalAlignment="Center"/>
+        </Grid>
         </Grid>
 
-        <Border Panel.ZIndex="1000"
+        <Border ZIndex="1000"
                 Background="#50000000"
-                Visibility="{Binding GameStatus.IsGameRunning, Converter={StaticResource BoolToVis}}">
+                IsVisible="{Binding GameStatus.IsGameRunning}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel.Effect>
-                    <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="0" Opacity="0.5"/>
+                    <DropShadowEffect Color="Black" BlurRadius="8" OffsetX="0" OffsetY="0" Opacity="0.5"/>
                 </StackPanel.Effect>
-                <materialDesign:PackIcon Kind="LockOutline" Width="48" Height="48"
+                <materialIcons:MaterialIcon Kind="LockOutline" Width="48" Height="48"
                                          HorizontalAlignment="Center" Foreground="White"/>
                 <TextBlock Text="Tweaks locked" FontSize="20" FontWeight="Bold"
                            Foreground="White" HorizontalAlignment="Center" Margin="0,12,0,4"/>
@@ -2447,5 +2303,5 @@
             </StackPanel>
         </Border>
     </Grid>
-    </materialDesign:DialogHost>
+    </dialogHostAvalonia:DialogHost>
 </Window>

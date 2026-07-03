@@ -351,6 +351,15 @@ namespace MirrorsEdgeTweaks.ViewModels
 
         private void UpdateRegistryValue(string keyPath, string valueName, string newValue)
         {
+            if (!OperatingSystem.IsWindows())
+            {
+                _dialogService.ShowMessage("Not Supported on Linux",
+                    "Language switching relies on the Windows Registry and is not available " +
+                    "on this platform. Change the game's language from its own in-game menu instead.",
+                    DialogMessageType.Warning);
+                return;
+            }
+
             using (var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(keyPath, true))
             {
                 if (key == null)
@@ -369,7 +378,7 @@ namespace MirrorsEdgeTweaks.ViewModels
 
         private async Task DownloadAndExtractLanguageFiles(string url)
         {
-            var dispatcher = System.Windows.Application.Current.Dispatcher;
+            var dispatcher = global::Avalonia.Threading.Dispatcher.UIThread;
 
             try
             {

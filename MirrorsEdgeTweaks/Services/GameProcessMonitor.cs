@@ -1,5 +1,6 @@
 using System.Diagnostics;
-using System.Windows.Threading;
+using System.Linq;
+using global::Avalonia.Threading;
 
 namespace MirrorsEdgeTweaks.Services
 {
@@ -53,7 +54,9 @@ namespace MirrorsEdgeTweaks.Services
 
         private static bool IsProcessRunning()
         {
-            Process[] processes = Process.GetProcessesByName(ProcessName);
+            Process[] processes = Process.GetProcessesByName(ProcessName)
+                .Concat(Process.GetProcessesByName(ProcessName + ".exe"))
+                .ToArray();
             try
             {
                 return processes.Length > 0;

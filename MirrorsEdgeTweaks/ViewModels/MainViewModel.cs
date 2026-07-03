@@ -5,7 +5,7 @@ using MirrorsEdgeTweaks.Services;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
-using Brushes = System.Windows.Media.Brushes;
+using Brushes = global::Avalonia.Media.Brushes;
 
 namespace MirrorsEdgeTweaks.ViewModels
 {
@@ -116,7 +116,7 @@ namespace MirrorsEdgeTweaks.ViewModels
 
         private static void Dispatch(Action action)
         {
-            var dispatcher = System.Windows.Application.Current.Dispatcher;
+            var dispatcher = global::Avalonia.Threading.Dispatcher.UIThread;
             if (dispatcher.CheckAccess()) action();
             else dispatcher.Invoke(action);
         }
@@ -567,7 +567,7 @@ namespace MirrorsEdgeTweaks.ViewModels
         [RelayCommand]
         private async Task SelectGameDirectory()
         {
-            string? selectedPath = _folderPicker.PickFolder("Select the main Mirror's Edge game directory", Session.Config.GameDirectoryPath);
+            string? selectedPath = await _folderPicker.PickFolderAsync("Select the main Mirror's Edge game directory", Session.Config.GameDirectoryPath);
             if (selectedPath == null)
             {
                 return;
@@ -585,9 +585,9 @@ namespace MirrorsEdgeTweaks.ViewModels
         }
 
         [RelayCommand]
-        private void SelectConfigDirectory()
+        private async Task SelectConfigDirectory()
         {
-            string? selectedPath = _folderPicker.PickFolder(
+            string? selectedPath = await _folderPicker.PickFolderAsync(
                 "Select the Mirror's Edge config folder (contains TdEngine.ini / TdInput.ini)",
                 Session.Config.ConfigDirectoryOverride);
             if (selectedPath == null)
@@ -651,15 +651,15 @@ namespace MirrorsEdgeTweaks.ViewModels
 
         protected static void Dispatch(Action action)
         {
-            var dispatcher = System.Windows.Application.Current?.Dispatcher;
-            if (dispatcher == null || dispatcher.CheckAccess()) action();
+            var dispatcher = global::Avalonia.Threading.Dispatcher.UIThread;
+            if (dispatcher.CheckAccess()) action();
             else dispatcher.Invoke(action);
         }
 
         protected static void Post(Action action)
         {
-            var dispatcher = System.Windows.Application.Current?.Dispatcher;
-            if (dispatcher == null || dispatcher.CheckAccess()) action();
+            var dispatcher = global::Avalonia.Threading.Dispatcher.UIThread;
+            if (dispatcher.CheckAccess()) action();
             else dispatcher.InvokeAsync(action);
         }
 
@@ -730,7 +730,7 @@ namespace MirrorsEdgeTweaks.ViewModels
         private string _gameDirectoryPath = "No valid directory selected.";
         private string _gameVersion = "Game Version: N/A";
         private string _configStatus = "Documents Configs: Not Found";
-        private System.Windows.Media.Brush _configStatusForeground = System.Windows.Media.Brushes.OrangeRed;
+        private global::Avalonia.Media.IBrush _configStatusForeground = global::Avalonia.Media.Brushes.OrangeRed;
         private bool _hasCustomConfigDirectory;
         private string _status = "Ready. Please select your Mirror's Edge game directory.";
         private bool _isGameTweaksEnabled = true;
@@ -756,7 +756,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             set => SetProperty(ref _configStatus, value);
         }
 
-        public System.Windows.Media.Brush ConfigStatusForeground
+        public global::Avalonia.Media.IBrush ConfigStatusForeground
         {
             get => _configStatusForeground;
             set => SetProperty(ref _configStatusForeground, value);
@@ -802,7 +802,7 @@ namespace MirrorsEdgeTweaks.ViewModels
     public class ConsoleViewModel : BaseViewModel
     {
         private string _consoleStatus = "Not Installed";
-        private System.Windows.Media.Brush _consoleStatusForeground = System.Windows.Media.Brushes.Gray;
+        private global::Avalonia.Media.IBrush _consoleStatusForeground = global::Avalonia.Media.Brushes.Gray;
         private bool _isInstallConsoleEnabled = false;
         private bool _isUninstallConsoleEnabled = false;
 
@@ -812,7 +812,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             set => SetProperty(ref _consoleStatus, value);
         }
 
-        public System.Windows.Media.Brush ConsoleStatusForeground
+        public global::Avalonia.Media.IBrush ConsoleStatusForeground
         {
             get => _consoleStatusForeground;
             set => SetProperty(ref _consoleStatusForeground, value);
@@ -834,9 +834,9 @@ namespace MirrorsEdgeTweaks.ViewModels
     public class TweaksScriptsViewModel : BaseViewModel
     {
         private string _tweaksScriptsStatus = "Not Installed";
-        private System.Windows.Media.Brush _tweaksScriptsStatusForeground = System.Windows.Media.Brushes.Gray;
+        private global::Avalonia.Media.IBrush _tweaksScriptsStatusForeground = global::Avalonia.Media.Brushes.Gray;
         private string _tweaksScriptsUIStatus = "N/A";
-        private System.Windows.Media.Brush _tweaksScriptsUIStatusForeground = System.Windows.Media.Brushes.Gray;
+        private global::Avalonia.Media.IBrush _tweaksScriptsUIStatusForeground = global::Avalonia.Media.Brushes.Gray;
         private bool _isTweaksScriptsUIInstallEnabled = false;
         private string _tweaksScriptsUIInstallTooltip = "Install Tweaks Scripts first to enable this installer.";
         private bool _isTweaksScriptsUIDependencyTextVisible = false;
@@ -847,7 +847,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             set => SetProperty(ref _tweaksScriptsStatus, value);
         }
 
-        public System.Windows.Media.Brush TweaksScriptsStatusForeground
+        public global::Avalonia.Media.IBrush TweaksScriptsStatusForeground
         {
             get => _tweaksScriptsStatusForeground;
             set => SetProperty(ref _tweaksScriptsStatusForeground, value);
@@ -859,7 +859,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             set => SetProperty(ref _tweaksScriptsUIStatus, value);
         }
 
-        public System.Windows.Media.Brush TweaksScriptsUIStatusForeground
+        public global::Avalonia.Media.IBrush TweaksScriptsUIStatusForeground
         {
             get => _tweaksScriptsUIStatusForeground;
             set => SetProperty(ref _tweaksScriptsUIStatusForeground, value);
@@ -887,7 +887,7 @@ namespace MirrorsEdgeTweaks.ViewModels
     public class UnlockedConfigsViewModel : BaseViewModel
     {
         private string _unlockedConfigsStatus = "N/A";
-        private System.Windows.Media.Brush _unlockedConfigsStatusForeground = System.Windows.Media.Brushes.Gray;
+        private global::Avalonia.Media.IBrush _unlockedConfigsStatusForeground = global::Avalonia.Media.Brushes.Gray;
         private bool _isPatchConfigsEnabled = false;
         private bool _isUnpatchConfigsEnabled = false;
 
@@ -897,7 +897,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             set => SetProperty(ref _unlockedConfigsStatus, value);
         }
 
-        public System.Windows.Media.Brush UnlockedConfigsStatusForeground
+        public global::Avalonia.Media.IBrush UnlockedConfigsStatusForeground
         {
             get => _unlockedConfigsStatusForeground;
             set => SetProperty(ref _unlockedConfigsStatusForeground, value);

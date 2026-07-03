@@ -1,73 +1,72 @@
+using global::Avalonia.Controls;
+using global::Avalonia.Controls.Primitives;
+using global::Avalonia.Input;
+using global::Avalonia.Interactivity;
 using MirrorsEdgeTweaks.ViewModels;
-using System.Windows;
-using System.Windows.Controls;
 
 namespace MirrorsEdgeTweaks
 {
     // Thin View shell: resolves the MainViewModel DataContext via DI and hosts the few interactions
-    // that genuinely belong to the View - the render-resolution slider Thumb drag events, the
-    // name-based keybind-field capture click, and a class handler that re-applies a setting when its
-    // already-selected combo item is re-clicked. All orchestration lives in the view model layer.
+    // that genuinely belong to the View - the render-resolution slider Thumb drag events and the
+    // name-based keybind-field capture click. All orchestration lives in the view model layer.
+    //
+    // NOTE: the WPF version also installed a class handler
+    // (EventManager.RegisterClassHandler(typeof(ComboBoxItem), Mouse.PreviewMouseUpEvent, ...)) that
+    // worked around WPF ComboBoxes not re-raising a selection-changed notification when the
+    // already-selected item was re-clicked (it briefly cleared and restored SelectedIndex to force a
+    // re-apply). Avalonia has no EventManager.RegisterClassHandler equivalent, and it isn't known
+    // whether Avalonia's ComboBox has the same re-click quirk, so this workaround was dropped rather
+    // than reinvented. If re-clicking an already-selected combo item needs to force a re-apply again,
+    // it should be revisited as a per-ComboBox attached behavior.
     public partial class MainWindow : Window
     {
-        private readonly MainViewModel _viewModel;
+        private readonly MainViewModel? _viewModel;
 
-        public MainWindow(MainViewModel viewModel)
+        // Parameterless constructor required so Avalonia's XAML tooling (design-time previewer,
+        // AvaloniaResource reachability check) can instantiate this window. The running app never
+        // uses it directly - DI always resolves the constructor below, since MainViewModel is a
+        // registered service and the container prefers the constructor with more resolvable
+        // parameters.
+        public MainWindow() : this(null)
+        {
+        }
+
+        public MainWindow(MainViewModel? viewModel)
         {
             _viewModel = viewModel;
 
             InitializeComponent();
 
             RenderResolutionSlider.AddHandler(
-                System.Windows.Controls.Primitives.Thumb.DragStartedEvent,
-                new System.Windows.Controls.Primitives.DragStartedEventHandler(RenderResolutionSlider_DragStarted));
+                Thumb.DragStartedEvent,
+                new System.EventHandler<VectorEventArgs>(RenderResolutionSlider_DragStarted));
             RenderResolutionSlider.AddHandler(
-                System.Windows.Controls.Primitives.Thumb.DragCompletedEvent,
-                new System.Windows.Controls.Primitives.DragCompletedEventHandler(RenderResolutionSlider_DragCompleted));
+                Thumb.DragCompletedEvent,
+                new System.EventHandler<VectorEventArgs>(RenderResolutionSlider_DragCompleted));
 
-            DataContext = viewModel;
-
-            EventManager.RegisterClassHandler(typeof(ComboBoxItem), System.Windows.Input.Mouse.PreviewMouseUpEvent, new System.Windows.Input.MouseButtonEventHandler(OnComboBoxItemMouseUp), true);
+            if (viewModel != null)
+            {
+                DataContext = viewModel;
+                Loaded += Window_Loaded;
+            }
         }
 
-        private void Window_Loaded(object sender, RoutedEventArgs e) => _ = _viewModel.InitializeAsync();
+        private void Window_Loaded(object? sender, RoutedEventArgs e) => _ = _viewModel!.InitializeAsync();
 
         // Forward the render-resolution slider's Thumb drag events to the GraphicsTweaksViewModel,
         // which owns the drag-deferred apply logic.
-        private void RenderResolutionSlider_DragStarted(object sender, System.Windows.Controls.Primitives.DragStartedEventArgs e)
-            => _viewModel.Graphics.BeginRenderResolutionDrag();
+        private void RenderResolutionSlider_DragStarted(object? sender, VectorEventArgs e)
+            => _viewModel?.Graphics.BeginRenderResolutionDrag();
 
-        private void RenderResolutionSlider_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
-            => _viewModel.Graphics.EndRenderResolutionDrag();
+        private void RenderResolutionSlider_DragCompleted(object? sender, VectorEventArgs e)
+            => _viewModel?.Graphics.EndRenderResolutionDrag();
 
         // Forwards a keybind field click to the KeybindsViewModel's capture flow (the entry is
         // identified by the read-only TextBox's x:Name).
-        private void KeybindField_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private void KeybindField_Click(object? sender, PointerPressedEventArgs e)
         {
-            if (sender is System.Windows.Controls.TextBox textBox)
-                _ = _viewModel.Keybinds.CaptureByFieldName(textBox.Name);
-        }
-
-        // Re-clicking the already-selected combo item should re-apply its setting. The combos are
-        // bound via SelectedIndex/SelectedItem, which only raise their VM OnChanged handler on an
-        // actual value change, so we briefly clear the selection and restore it: the transient -1 is
-        // a guarded no-op in every combo's apply path, and restoring the original index makes the
-        // bound property genuinely change and re-apply.
-        private void OnComboBoxItemMouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (sender is ComboBoxItem item)
-            {
-                var comboBox = ItemsControl.ItemsControlFromItemContainer(item) as System.Windows.Controls.ComboBox;
-                if (comboBox != null && comboBox.ItemContainerGenerator.ItemFromContainer(item) == comboBox.SelectedItem)
-                {
-                    int selectedIndex = comboBox.SelectedIndex;
-                    if (selectedIndex >= 0)
-                    {
-                        comboBox.SelectedIndex = -1;
-                        comboBox.SelectedIndex = selectedIndex;
-                    }
-                }
-            }
+            if (sender is TextBox textBox)
+                _ = _viewModel?.Keybinds.CaptureByFieldName(textBox.Name ?? string.Empty);
         }
     }
 }

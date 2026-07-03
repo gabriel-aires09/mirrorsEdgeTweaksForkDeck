@@ -1,27 +1,33 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Avalonia;
+using global::Avalonia.Controls.ApplicationLifetimes;
+using global::Avalonia.Markup.Xaml;
+using Microsoft.Extensions.DependencyInjection;
 using MirrorsEdgeTweaks.Services;
 using MirrorsEdgeTweaks.ViewModels;
-using System.Windows;
 
-namespace MirrorsEdgeTweaks
+namespace MirrorsEdgeTweaks.Avalonia
 {
     // Interaction logic for App.xaml. Acts as the composition root: builds the DI
     // container, wires up the service layer and view models, and resolves the main window.
-    public partial class App : System.Windows.Application
+    public partial class App : Application
     {
         private IServiceProvider? _services;
 
-        protected override void OnStartup(StartupEventArgs e)
+        public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+        public override void OnFrameworkInitializationCompleted()
         {
-            base.OnStartup(e);
-
-            var services = new ServiceCollection();
-            ConfigureServices(services);
-            _services = services.BuildServiceProvider();
-
-            var window = _services.GetRequiredService<MainWindow>();
-            window.Show();
+          if (ApplicationLifetime is
+              IClassicDesktopStyleApplicationLifetime desktop)
+          {
+              var services = new ServiceCollection();
+              ConfigureServices(services);
+              _services = services.BuildServiceProvider();
+              desktop.MainWindow = _services.GetRequiredService<MainWindow>();
+          }
+          base.OnFrameworkInitializationCompleted();
         }
+
 
         private static void ConfigureServices(IServiceCollection services)
         {

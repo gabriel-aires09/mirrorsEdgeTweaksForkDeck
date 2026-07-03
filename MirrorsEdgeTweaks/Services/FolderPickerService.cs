@@ -1,30 +1,40 @@
+using global::Avalonia;
+using global::Avalonia.Controls.ApplicationLifetimes;
+using global::Avalonia.Platform.Storage;
+
 namespace MirrorsEdgeTweaks.Services
 {
     public interface IFolderPickerService
     {
-        // Shows a folder browse dialog and returns the chosen path, or null if cancelled.
-        string? PickFolder(string description, string? initialPath);
+        Task<string?> PickFolderAsync(string description, string? initialPath);
     }
 
-    // Wraps the WinForms FolderBrowserDialog so view models can request a folder selection without
-    // referencing the View / WinForms layer directly.
+    // Resolves the main window lazily, at call time, rather than taking it as a constructor
+    // dependency - the DI container builds the whole service graph (including this one) while
+    // resolving MainWindow itself, so a constructor-injected Window would be a circular
+    // dependency. By the time a caller actually invokes PickFolderAsync (a user clicking a
+    // button), the main window is guaranteed to already exist.
     public class FolderPickerService : IFolderPickerService
     {
-        public string? PickFolder(string description, string? initialPath)
+        public async Task<string?> PickFolderAsync(string description, string? initialPath)
         {
-            using var dialog = new System.Windows.Forms.FolderBrowserDialog();
-            dialog.Description = description;
-            dialog.UseDescriptionForTitle = true;
+            var window = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
+            if (window == null)
+                return null;
 
-            if (!string.IsNullOrEmpty(initialPath))
-            {
-                dialog.SelectedPath = initialPath;
-            }
-
-            System.Windows.Forms.DialogResult result = dialog.ShowDialog();
-            return result == System.Windows.Forms.DialogResult.OK && !string.IsNullOrWhiteSpace(dialog.SelectedPath)
-                ? dialog.SelectedPath
+            var storageProvider = window.StorageProvider;
+            IStorageFolder? startLocation = !string.IsNullOrEmpty(initialPath)
+                ? await storageProvider.TryGetFolderFromPathAsync(initialPath)
                 : null;
+
+            var result = await storageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = description,
+                SuggestedStartLocation = startLocation,
+                AllowMultiple = false,
+            });
+
+            return result.Count > 0 ? result[0].Path.LocalPath : null;
         }
     }
 }

@@ -62,14 +62,14 @@ namespace MirrorsEdgeTweaks.ViewModels
                 return;
             }
 
-            var dispatcher = System.Windows.Application.Current.Dispatcher;
+            var dispatcher = global::Avalonia.Threading.Dispatcher.UIThread;
 
             if (string.IsNullOrEmpty(_session.Config.GameDirectoryPath))
             {
                 dispatcher.Invoke(() =>
                 {
                     _tweaksScripts.TweaksScriptsStatus = "N/A";
-                    _tweaksScripts.TweaksScriptsStatusForeground = System.Windows.Media.Brushes.Gray;
+                    _tweaksScripts.TweaksScriptsStatusForeground = global::Avalonia.Media.Brushes.Gray;
                 });
                 UpdateTweaksScriptsDependencyUI(isTweaksScriptsInstalled: false);
                 return;
@@ -80,8 +80,8 @@ namespace MirrorsEdgeTweaks.ViewModels
             {
                 _tweaksScripts.TweaksScriptsStatus = tweaksScriptsInstalled ? "Installed" : "Not Installed";
                 _tweaksScripts.TweaksScriptsStatusForeground = tweaksScriptsInstalled
-                    ? System.Windows.Media.Brushes.Green
-                    : System.Windows.Media.Brushes.Gray;
+                    ? global::Avalonia.Media.Brushes.Green
+                    : global::Avalonia.Media.Brushes.Gray;
             });
 
             UpdateTweaksScriptsDependencyUI(tweaksScriptsInstalled);
@@ -101,7 +101,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                 _tweaksScripts.IsTweaksScriptsUIDependencyTextVisible = hasGameDirectory && !canInstallTweaksScriptsUi;
             }
 
-            var dispatcher = System.Windows.Application.Current.Dispatcher;
+            var dispatcher = global::Avalonia.Threading.Dispatcher.UIThread;
             if (dispatcher.CheckAccess())
             {
                 ApplyDependencyState();
@@ -136,28 +136,28 @@ namespace MirrorsEdgeTweaks.ViewModels
                 if (hasMainMenu && hasFrontEnd && hasSofTimer && hasCustomRaces)
                 {
                     _tweaksScripts.TweaksScriptsUIStatus = "Installed (MEMM)";
-                    _tweaksScripts.TweaksScriptsUIStatusForeground = System.Windows.Media.Brushes.Green;
+                    _tweaksScripts.TweaksScriptsUIStatusForeground = global::Avalonia.Media.Brushes.Green;
                 }
                 else if (hasMainMenu && hasFrontEnd && hasSofTimer && !hasCustomRaces)
                 {
                     _tweaksScripts.TweaksScriptsUIStatus = "Installed (regular)";
-                    _tweaksScripts.TweaksScriptsUIStatusForeground = System.Windows.Media.Brushes.Green;
+                    _tweaksScripts.TweaksScriptsUIStatusForeground = global::Avalonia.Media.Brushes.Green;
                 }
                 else if (hasMainMenu || hasFrontEnd || hasSofTimer || hasCustomRaces)
                 {
                     _tweaksScripts.TweaksScriptsUIStatus = "Partially Installed";
-                    _tweaksScripts.TweaksScriptsUIStatusForeground = System.Windows.Media.Brushes.Orange;
+                    _tweaksScripts.TweaksScriptsUIStatusForeground = global::Avalonia.Media.Brushes.Orange;
                 }
                 else
                 {
                     _tweaksScripts.TweaksScriptsUIStatus = "Not Installed";
-                    _tweaksScripts.TweaksScriptsUIStatusForeground = System.Windows.Media.Brushes.Gray;
+                    _tweaksScripts.TweaksScriptsUIStatusForeground = global::Avalonia.Media.Brushes.Gray;
                 }
             }
             catch (Exception)
             {
                 _tweaksScripts.TweaksScriptsUIStatus = "N/A";
-                _tweaksScripts.TweaksScriptsUIStatusForeground = System.Windows.Media.Brushes.Gray;
+                _tweaksScripts.TweaksScriptsUIStatusForeground = global::Avalonia.Media.Brushes.Gray;
             }
             finally
             {
@@ -184,7 +184,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             _downloadProgress.IsDownloadProgressIndeterminate = true;
             _gameStatus.Status = "Downloading Tweaks Scripts...";
 
-            var dispatcher = System.Windows.Application.Current.Dispatcher;
+            var dispatcher = global::Avalonia.Threading.Dispatcher.UIThread;
 
             try
             {
@@ -601,7 +601,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             _downloadProgress.IsDownloadProgressVisible = true;
             _downloadProgress.DownloadProgressValue = 0;
 
-            var dispatcher = System.Windows.Application.Current.Dispatcher;
+            var dispatcher = global::Avalonia.Threading.Dispatcher.UIThread;
 
             try
             {
@@ -731,7 +731,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             _gameStatus.IsGameTweaksEnabled = false;
             _gameStatus.Status = "Uninstalling console...";
 
-            var dispatcher = System.Windows.Application.Current.Dispatcher;
+            var dispatcher = global::Avalonia.Threading.Dispatcher.UIThread;
 
             try
             {

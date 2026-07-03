@@ -60,7 +60,7 @@ namespace MirrorsEdgeTweaks.Services
 
         private static void Dispatch(Action action)
         {
-            var dispatcher = System.Windows.Application.Current.Dispatcher;
+            var dispatcher = global::Avalonia.Threading.Dispatcher.UIThread;
             if (dispatcher.CheckAccess()) action();
             else dispatcher.Invoke(action);
         }
@@ -382,7 +382,7 @@ namespace MirrorsEdgeTweaks.Services
                 Dispatch(() =>
                 {
                     _console.ConsoleStatus = "Installed";
-                    _console.ConsoleStatusForeground = System.Windows.Media.Brushes.Green;
+                    _console.ConsoleStatusForeground = global::Avalonia.Media.Brushes.Green;
                 });
             }
             else if (fileExists || heightModified || configModified)
@@ -390,7 +390,7 @@ namespace MirrorsEdgeTweaks.Services
                 Dispatch(() =>
                 {
                     _console.ConsoleStatus = "Partially Installed";
-                    _console.ConsoleStatusForeground = System.Windows.Media.Brushes.Orange;
+                    _console.ConsoleStatusForeground = global::Avalonia.Media.Brushes.Orange;
                 });
             }
             else
@@ -398,7 +398,7 @@ namespace MirrorsEdgeTweaks.Services
                 Dispatch(() =>
                 {
                     _console.ConsoleStatus = "Not Installed";
-                    _console.ConsoleStatusForeground = System.Windows.Media.Brushes.Gray;
+                    _console.ConsoleStatusForeground = global::Avalonia.Media.Brushes.Gray;
                 });
             }
         }

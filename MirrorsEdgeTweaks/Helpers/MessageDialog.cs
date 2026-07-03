@@ -1,52 +1,55 @@
-using MaterialDesignThemes.Wpf;
+using Avalonia;
+using global::Avalonia.Controls;
+using global::Avalonia.Controls.Documents;
+using global::Avalonia.Input;
+using global::Avalonia.Layout;
+using global::Avalonia.Media;
+using DialogHostAvalonia;
 using MirrorsEdgeTweaks.Services;
 using System.Text.RegularExpressions;
-using System.Windows;
-using System.Windows.Documents;
 
 namespace MirrorsEdgeTweaks.Helpers
 {
-    public class MessageDialog : System.Windows.Controls.UserControl
+    public class MessageDialog : UserControl
     {
         public MessageDialog(string title, string message, DialogMessageType messageType)
         {
-            var border = new System.Windows.Controls.Border
+            var border = new Border
             {
-                BorderBrush = System.Windows.Media.Brushes.LightGray,
-                BorderThickness = new System.Windows.Thickness(1),
-                CornerRadius = new System.Windows.CornerRadius(8),
-                Background = System.Windows.Media.Brushes.White,
-                Padding = new System.Windows.Thickness(20),
+                BorderBrush = Brushes.LightGray,
+                BorderThickness = new global::Avalonia.Thickness(1),
+                CornerRadius = new CornerRadius(8),
+                Background = Brushes.White,
+                Padding = new global::Avalonia.Thickness(20),
                 MaxWidth = 500,
                 MinWidth = 300
             };
 
-            var stackPanel = new System.Windows.Controls.StackPanel();
+            var stackPanel = new StackPanel();
 
-            var titleText = new System.Windows.Controls.TextBlock
+            var titleText = new TextBlock
             {
                 Text = title,
                 FontSize = 18,
-                FontWeight = FontWeights.Bold,
-                Margin = new System.Windows.Thickness(0, 0, 0, 16)
+                FontWeight = FontWeight.Bold,
+                Margin = new global::Avalonia.Thickness(0, 0, 0, 16)
             };
 
-            var messageText = new System.Windows.Controls.TextBlock
+            var messageText = new TextBlock
             {
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new System.Windows.Thickness(0, 0, 0, 16),
+                TextWrapping = global::Avalonia.Media.TextWrapping.Wrap,
+                Margin = new global::Avalonia.Thickness(0, 0, 0, 16),
                 MaxWidth = 450
             };
 
             ParseAndAddInlines(messageText, message);
 
-            var okButton = new System.Windows.Controls.Button
+            var okButton = new Button
             {
                 Content = "OK",
-                HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
-                Style = (Style)System.Windows.Application.Current.FindResource("MaterialDesignRaisedButton")
+                HorizontalAlignment = HorizontalAlignment.Right
             };
-            okButton.Click += (s, e) => DialogHost.CloseDialogCommand.Execute(null, okButton);
+            okButton.Click += (s, e) => DialogHost.Close("RootDialog", null);
 
             stackPanel.Children.Add(titleText);
             stackPanel.Children.Add(messageText);
@@ -56,7 +59,11 @@ namespace MirrorsEdgeTweaks.Helpers
             Content = border;
         }
 
-        private static void ParseAndAddInlines(System.Windows.Controls.TextBlock textBlock, string message)
+        // NOTE: Avalonia has no Documents.Hyperlink type (unlike WPF), so clickable URLs are
+        // reimplemented via an InlineUIContainer hosting a small clickable TextBlock (blue,
+        // underlined, hand cursor) that opens the link on PointerPressed - a simplification of the
+        // WPF Hyperlink/RequestNavigate approach rather than a literal port.
+        private static void ParseAndAddInlines(TextBlock textBlock, string message)
         {
             string urlPattern = @"(https?://[^\s]+)";
             var matches = Regex.Matches(message, urlPattern);
@@ -73,24 +80,27 @@ namespace MirrorsEdgeTweaks.Helpers
                 if (match.Index > lastIndex)
                 {
                     string textBefore = message.Substring(lastIndex, match.Index - lastIndex);
-                    textBlock.Inlines.Add(new Run(textBefore));
+                    textBlock.Inlines!.Add(new Run(textBefore));
                 }
 
                 string url = match.Value;
-                var hyperlink = new Hyperlink(new Run(url))
+                var linkText = new TextBlock
                 {
-                    NavigateUri = new Uri(url)
+                    Text = url,
+                    Foreground = Brushes.RoyalBlue,
+                    TextDecorations = global::Avalonia.Media.TextDecorations.Underline,
+                    Cursor = new Cursor(StandardCursorType.Hand)
                 };
-                hyperlink.RequestNavigate += (s, e) =>
+                linkText.PointerPressed += (s, e) =>
                 {
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
                     {
-                        FileName = e.Uri.AbsoluteUri,
+                        FileName = url,
                         UseShellExecute = true
                     });
                     e.Handled = true;
                 };
-                textBlock.Inlines.Add(hyperlink);
+                textBlock.Inlines!.Add(new InlineUIContainer(linkText));
 
                 lastIndex = match.Index + match.Length;
             }
@@ -98,7 +108,7 @@ namespace MirrorsEdgeTweaks.Helpers
             if (lastIndex < message.Length)
             {
                 string textAfter = message.Substring(lastIndex);
-                textBlock.Inlines.Add(new Run(textAfter));
+                textBlock.Inlines!.Add(new Run(textAfter));
             }
         }
     }

@@ -38,7 +38,7 @@ namespace MirrorsEdgeTweaks.Services
                 return;
             }
 
-            if (TryStartViaCmd(exePath, arguments, workingDirectory, launchErrors))
+            if (TryStartViaSteam(launchErrors))
             {
                 return;
             }
@@ -95,42 +95,31 @@ namespace MirrorsEdgeTweaks.Services
                 return false;
             }
         }
-
-        private static bool TryStartViaCmd(
-            string exePath,
-            string arguments,
-            string workingDirectory,
-            List<string> launchErrors)
+        private static bool TryStartViaSteam(List<string> launchErrors)
         {
-            try
-            {
-                string cmdArguments = string.IsNullOrWhiteSpace(arguments)
-                    ? $"/c start \"\" \"{exePath}\""
-                    : $"/c start \"\" \"{exePath}\" {arguments}";
+        try
+          {
+              ProcessStartInfo startInfo = new ProcessStartInfo
+              {
+                  FileName = "steam",
+                  Arguments = "steam://rungameid/17410",
+                  UseShellExecute = false
+              };
 
-                ProcessStartInfo startInfo = new ProcessStartInfo
-                {
-                    FileName = "cmd.exe",
-                    Arguments = cmdArguments,
-                    WorkingDirectory = workingDirectory,
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                };
+              Process? process = Process.Start(startInfo);
+              if (process == null)
+              {
+                  launchErrors.Add("steam fallback: Process.Start returned null.");
+                  return false;
+              }
 
-                Process? process = Process.Start(startInfo);
-                if (process == null)
-                {
-                    launchErrors.Add("cmd fallback: Process.Start returned null.");
-                    return false;
-                }
-
-                return true;
-            }
-            catch (Exception ex)
-            {
-                launchErrors.Add($"cmd fallback: {ex.Message}");
-                return false;
-            }
+              return true;
+          }
+          catch (Exception ex)
+          {
+              launchErrors.Add($"steam fallback: {ex.Message}");
+              return false;
+          }
         }
     }
 }

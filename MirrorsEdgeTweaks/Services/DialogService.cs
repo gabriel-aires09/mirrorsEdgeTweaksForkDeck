@@ -1,4 +1,5 @@
-using MaterialDesignThemes.Wpf;
+using global::Avalonia.Threading;
+using DialogHostAvalonia;
 using MirrorsEdgeTweaks.Helpers;
 
 namespace MirrorsEdgeTweaks.Services
@@ -11,8 +12,8 @@ namespace MirrorsEdgeTweaks.Services
         Success
     }
 
-    // Injectable abstraction over MaterialDesign's DialogHost ("RootDialog") so view models can show
-    // dialogs without a direct dependency on WPF dialog plumbing (and can be faked in tests).
+    // Injectable abstraction over DialogHost.Avalonia's DialogHost ("RootDialog") so view models can
+    // show dialogs without a direct dependency on Avalonia dialog plumbing (and can be faked in tests).
     public interface IDialogService
     {
         void ShowMessage(string title, string message, DialogMessageType messageType = DialogMessageType.Information);
@@ -44,7 +45,7 @@ namespace MirrorsEdgeTweaks.Services
 
             try
             {
-                await System.Windows.Application.Current.Dispatcher.InvokeAsync(async () =>
+                await Dispatcher.UIThread.InvokeAsync(async () =>
                 {
                     await DialogHost.Show(new MessageDialog(title, message, messageType), "RootDialog");
                 });

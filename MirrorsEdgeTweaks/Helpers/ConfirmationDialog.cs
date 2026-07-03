@@ -1,61 +1,69 @@
-using MaterialDesignThemes.Wpf;
-using System.Windows;
+using Avalonia;
+using global::Avalonia.Controls;
+using global::Avalonia.Layout;
+using global::Avalonia.Media;
+using DialogHostAvalonia;
 
 namespace MirrorsEdgeTweaks.Helpers
 {
-    public class ConfirmationDialog : System.Windows.Controls.UserControl
+    // NOTE: WPF's DialogHost.CloseDialogCommand was a static RoutedCommand executed against any
+    // element in the dialog's visual tree. DialogHost.Avalonia's CloseDialogCommand is an instance
+    // property on the DialogHost control itself, which these code-behind-only dialogs (built up in
+    // pure C#, with no XAML/RelativeSource binding available) have no direct reference to. Ported to
+    // the equivalent static DialogHost.Close("RootDialog", result) call instead - functionally
+    // identical, since DialogService always shows these against the single "RootDialog" identifier.
+    public class ConfirmationDialog : UserControl
     {
         public ConfirmationDialog(string title, string message)
         {
-            var border = new System.Windows.Controls.Border
+            var border = new Border
             {
-                BorderBrush = System.Windows.Media.Brushes.LightGray,
-                BorderThickness = new System.Windows.Thickness(1),
-                CornerRadius = new System.Windows.CornerRadius(8),
-                Background = System.Windows.Media.Brushes.White,
-                Padding = new System.Windows.Thickness(20),
+                BorderBrush = Brushes.LightGray,
+                BorderThickness = new global::Avalonia.Thickness(1),
+                CornerRadius = new CornerRadius(8),
+                Background = Brushes.White,
+                Padding = new global::Avalonia.Thickness(20),
                 MaxWidth = 500,
                 MinWidth = 300
             };
 
-            var stackPanel = new System.Windows.Controls.StackPanel();
+            var stackPanel = new StackPanel();
 
-            var titleText = new System.Windows.Controls.TextBlock
+            var titleText = new TextBlock
             {
                 Text = title,
                 FontSize = 18,
-                FontWeight = FontWeights.Bold,
-                Margin = new System.Windows.Thickness(0, 0, 0, 16)
+                FontWeight = FontWeight.Bold,
+                Margin = new global::Avalonia.Thickness(0, 0, 0, 16)
             };
 
-            var messageText = new System.Windows.Controls.TextBlock
+            var messageText = new TextBlock
             {
                 Text = message,
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new System.Windows.Thickness(0, 0, 0, 16),
+                TextWrapping = global::Avalonia.Media.TextWrapping.Wrap,
+                Margin = new global::Avalonia.Thickness(0, 0, 0, 16),
                 MaxWidth = 450
             };
 
-            var buttonPanel = new System.Windows.Controls.StackPanel
+            var buttonPanel = new StackPanel
             {
-                Orientation = System.Windows.Controls.Orientation.Horizontal,
-                HorizontalAlignment = System.Windows.HorizontalAlignment.Right
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Right
             };
 
-            var yesButton = new System.Windows.Controls.Button
+            var yesButton = new Button
             {
                 Content = "Yes",
-                Margin = new System.Windows.Thickness(0, 0, 8, 0),
-                Style = (Style)System.Windows.Application.Current.FindResource("MaterialDesignRaisedButton")
+                Margin = new global::Avalonia.Thickness(0, 0, 8, 0)
             };
-            yesButton.Click += (s, e) => DialogHost.CloseDialogCommand.Execute(true, yesButton);
+            yesButton.Click += (s, e) => DialogHost.Close("RootDialog", true);
 
-            var noButton = new System.Windows.Controls.Button
+            var noButton = new Button
             {
-                Content = "No",
-                Style = (Style)System.Windows.Application.Current.FindResource("MaterialDesignRaisedButton")
+                Content = "No"
             };
-            noButton.Click += (s, e) => DialogHost.CloseDialogCommand.Execute(false, noButton);
+            noButton.Classes.Add("Outline");
+            noButton.Click += (s, e) => DialogHost.Close("RootDialog", false);
 
             buttonPanel.Children.Add(yesButton);
             buttonPanel.Children.Add(noButton);

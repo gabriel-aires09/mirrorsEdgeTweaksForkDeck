@@ -1,0 +1,96 @@
+<Application x:Class="MirrorsEdgeTweaks.Avalonia.App"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="clr-namespace:Material.Styles.Themes;assembly=Material.Styles"
+             xmlns:dialogHostAvalonia="clr-namespace:DialogHostAvalonia;assembly=DialogHost.Avalonia"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             RequestedThemeVariant="Light">
+    <Application.Styles>
+        <!-- NOTE: WPF's materialDesign:CustomColorTheme allowed an arbitrary hex PrimaryColor
+             (#cd2129). Material.Avalonia's MaterialTheme only accepts the named Material palette
+             swatches (Material.Colors.PrimaryColor enum), so this was mapped to the closest named
+             swatch ("Red") rather than the exact brand hex - a deliberate simplification. -->
+        <themes:MaterialTheme BaseTheme="Light" PrimaryColor="Red" SecondaryColor="Red" />
+        <dialogHostAvalonia:DialogHostStyles />
+        <materialIcons:MaterialIconStyles />
+
+        <!-- NOTE: the WPF ModernScrollBar ControlTemplate (custom Track/Thumb with
+             IsMouseOver/IsDragging triggers and a DropShadowEffect) was simplified to a
+             lightweight Avalonia Style using Classes-based pseudo-classes (:pointerover) instead
+             of a full ControlTemplate re-template - see MainWindow.axaml for where it's applied.
+             The DropShadowEffect on the thumb was dropped. -->
+        <Style Selector="ScrollBar.ModernScrollBar">
+            <Setter Property="Width" Value="8" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+        <Style Selector="ScrollBar.ModernScrollBar /template/ Thumb">
+            <Setter Property="Background" Value="#666" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Opacity" Value="0.5" />
+            <Setter Property="Margin" Value="2" />
+        </Style>
+        <Style Selector="ScrollBar.ModernScrollBar /template/ Thumb:pointerover">
+            <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}" />
+            <Setter Property="Opacity" Value="0.9" />
+        </Style>
+        <Style Selector="ScrollBar.ModernScrollBar /template/ Thumb:pressed">
+            <Setter Property="Background" Value="{DynamicResource PrimaryHueDarkBrush}" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <!-- NOTE: WPF's FadeOverlayRectStyle used a DataTrigger + Storyboard/DoubleAnimation to
+             fade the Rectangle's Opacity based on its bound Tag. Avalonia has no DataTrigger; this is
+             reimplemented with a bound "visible" Class (Classes.visible="{Binding ...}" in
+             MainWindow.axaml) plus a Transitions-based opacity animation here - a simplification
+             rather than a literal Style-based port. -->
+        <Style Selector="Rectangle.fadeOverlay">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Rectangle.fadeOverlay.visible">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <!-- NOTE: replaces the WPF Grid.Style/DataTrigger that applied a BlurEffect to the whole
+             content Grid while GameStatus.IsGameRunning is true. Avalonia has no DataTrigger, so
+             MainWindow.axaml toggles a "blurred" Class via Classes.blurred="{Binding
+             GameStatus.IsGameRunning}" and this Style supplies the Effect for that class. -->
+        <Style Selector="Grid.blurred">
+            <Setter Property="Effect">
+                <BlurEffect Radius="12" />
+            </Setter>
+        </Style>
+
+        <!-- NOTE: replaces the WPF TabControl.Resources TabItem Style (BasedOn
+             MaterialDesignTabItem, with an IsSelected trigger swapping Background/Foreground).
+             Avalonia uses the :selected pseudo-class instead of a Trigger. -->
+        <Style Selector="TabItem">
+            <Setter Property="Background" Value="{DynamicResource PrimaryHueDarkBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueDarkForegroundBrush}" />
+        </Style>
+        <Style Selector="TabItem:selected">
+            <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidForegroundBrush}" />
+        </Style>
+    </Application.Styles>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#f44336" />
+            <SolidColorBrush x:Key="PrimaryHueMidForegroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="PrimaryHueDarkBrush" Color="#d32f2f" />
+            <SolidColorBrush x:Key="PrimaryHueDarkForegroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="PrimaryHueLightBrush" Color="#e57373" />
+            <SolidColorBrush x:Key="PrimaryHueLightForegroundBrush" Color="#FFFFFF" />
+
+            <Color x:Key="MaterialDesign.Primary.Foreground">#FFFFFF</Color>
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Primary.Foreground"
+                             Color="{StaticResource MaterialDesign.Primary.Foreground}" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

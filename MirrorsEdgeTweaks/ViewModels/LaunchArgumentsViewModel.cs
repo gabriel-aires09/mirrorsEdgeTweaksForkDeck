@@ -3,8 +3,8 @@ using CommunityToolkit.Mvvm.Input;
 using MirrorsEdgeTweaks.Helpers;
 using MirrorsEdgeTweaks.Services;
 using System.IO;
-using Brush = System.Windows.Media.Brush;
-using Brushes = System.Windows.Media.Brushes;
+using Brush = global::Avalonia.Media.IBrush;
+using Brushes = global::Avalonia.Media.Brushes;
 
 namespace MirrorsEdgeTweaks.ViewModels
 {

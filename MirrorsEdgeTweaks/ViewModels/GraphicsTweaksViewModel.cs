@@ -7,8 +7,8 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
-using Brush = System.Windows.Media.Brush;
-using Brushes = System.Windows.Media.Brushes;
+using Brush = global::Avalonia.Media.IBrush;
+using Brushes = global::Avalonia.Media.Brushes;
 
 namespace MirrorsEdgeTweaks.ViewModels
 {
@@ -881,7 +881,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                     return;
                 }
 
-                var dispatcher = System.Windows.Application.Current.Dispatcher;
+                var dispatcher = global::Avalonia.Threading.Dispatcher.UIThread;
 
                 await dispatcher.InvokeAsync(() =>
                 {
@@ -930,7 +930,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             SetSilently(() =>
             {
                 Resolutions.Clear();
-                foreach (var resolution in ResolutionHelper.GetAvailableResolutions())
+                foreach (var resolution in ResolutionHelper.GetAvailableResolutions(null))
                     Resolutions.Add(resolution);
 
                 ResolutionHelper.Resolution? match = null;
@@ -961,7 +961,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             SetSilently(() =>
             {
                 Resolutions.Clear();
-                foreach (var resolution in ResolutionHelper.GetAvailableResolutions())
+                foreach (var resolution in ResolutionHelper.GetAvailableResolutions(null))
                     Resolutions.Add(resolution);
 
                 ResolutionHelper.Resolution? match = null;
@@ -1023,7 +1023,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                 }
 
                 if (resX > 0 && resY > 0)
-                    return new ResolutionHelper.Resolution { Width = resX, Height = resY };
+                    return new ResolutionHelper.Resolution(resX, resY);
             }
             catch (Exception)
             {
@@ -1357,7 +1357,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             _downloadProgress.IsDownloadProgressIndeterminate = true;
             _gameStatus.Status = $"Downloading {variantName} tone mapper...";
 
-            var dispatcher = System.Windows.Application.Current.Dispatcher;
+            var dispatcher = global::Avalonia.Threading.Dispatcher.UIThread;
 
             try
             {

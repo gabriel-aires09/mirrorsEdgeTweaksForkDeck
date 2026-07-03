@@ -220,7 +220,7 @@ namespace MirrorsEdgeTweaks.ViewModels
 
         private async Task DownloadAndExtractAudioBackendFiles(string url)
         {
-            var dispatcher = System.Windows.Application.Current.Dispatcher;
+            var dispatcher = global::Avalonia.Threading.Dispatcher.UIThread;
 
             try
             {

@@ -1,8 +1,8 @@
 using MirrorsEdgeTweaks.Models;
-using System.Runtime.InteropServices;
 using UELib;
 using UELib.Core;
 using static UELib.Core.UStruct.UByteCodeDecompiler;
+using global::Avalonia.Controls;
 
 namespace MirrorsEdgeTweaks.Helpers
 {
@@ -328,111 +328,32 @@ namespace MirrorsEdgeTweaks.Helpers
 
     public static class ResolutionHelper
     {
-        public class Resolution
+        public record Resolution(int Width, int Height)
         {
-            public int Width { get; set; }
-            public int Height { get; set; }
             public string DisplayText => $"{Width} x {Height}";
         }
 
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
-        public struct DEVMODE
-        {
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
-            public string dmDeviceName;
-            public short dmSpecVersion;
-            public short dmDriverVersion;
-            public short dmSize;
-            public short dmDriverExtra;
-            public int dmFields;
-            public int dmPositionX;
-            public int dmPositionY;
-            public int dmDisplayOrientation;
-            public int dmDisplayFixedOutput;
-            public short dmColor;
-            public short dmDuplex;
-            public short dmYResolution;
-            public short dmTTOption;
-            public short dmCollate;
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
-            public string dmFormName;
-            public short dmLogPixels;
-            public short dmBitsPerPel;
-            public int dmPelsWidth;
-            public int dmPelsHeight;
-            public int dmDisplayFlags;
-            public int dmDisplayFrequency;
-            public int dmICMMethod;
-            public int dmICMIntent;
-            public int dmMediaType;
-            public int dmDitherType;
-            public int dmReserved1;
-            public int dmReserved2;
-            public int dmPanningWidth;
-            public int dmPanningHeight;
-        }
-
-        [DllImport("user32.dll")]
-        public static extern int EnumDisplaySettings(string? deviceName, int modeNum, ref DEVMODE devMode);
-
-        [DllImport("user32.dll")]
-        public static extern int EnumDisplayDevices(string lpDevice, uint iDevNum, ref DISPLAY_DEVICE lpDisplayDevice, uint dwFlags);
-
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        public struct DISPLAY_DEVICE
-        {
-            public int cb;
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
-            public string DeviceName;
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
-            public string DeviceString;
-            public int StateFlags;
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
-            public string DeviceID;
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
-            public string DeviceKey;
-        }
-
-        public static List<Resolution> GetAvailableResolutions()
+        public static List<Resolution> GetAvailableResolutions(TopLevel? topLevel)
         {
             var resolutions = new List<Resolution>();
-            var resolutionSet = new HashSet<string>();
+            var seen = new HashSet<(int, int)>();
 
-            try
+            foreach (var screen in topLevel?.Screens?.All ?? [])
             {
-                DEVMODE devMode = new DEVMODE();
-                devMode.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
-
-                int modeNum = 0;
-                while (EnumDisplaySettings(null, modeNum, ref devMode) != 0)
-                {
-                    if (devMode.dmPelsWidth > 0 && devMode.dmPelsHeight > 0)
-                    {
-                        string resolutionKey = $"{devMode.dmPelsWidth}x{devMode.dmPelsHeight}";
-
-                        if (!resolutionSet.Contains(resolutionKey) &&
-                            devMode.dmPelsWidth >= 800 && devMode.dmPelsHeight >= 600 &&
-                            devMode.dmPelsWidth <= 7680 && devMode.dmPelsHeight <= 4320)
-                        {
-                            resolutions.Add(new Resolution
-                            {
-                                Width = devMode.dmPelsWidth,
-                                Height = devMode.dmPelsHeight
-                            });
-                            resolutionSet.Add(resolutionKey);
-                        }
-                    }
-                    modeNum++;
-                }
+                var w = screen.Bounds.Width;
+                var h = screen.Bounds.Height;
+                if (w >= 800 && h >= 600 && seen.Add((w, h)))
+                    resolutions.Add(new Resolution(w, h));
             }
-            catch (Exception)
+
+            if (resolutions.Count == 0)
             {
                 resolutions.AddRange(new[]
                 {
-                    new Resolution { Width = 1920, Height = 1080 },
-                    new Resolution { Width = 2560, Height = 1440 },
-                    new Resolution { Width = 1366, Height = 768 },
-                    new Resolution { Width = 1280, Height = 720 }
+                    new Resolution(1920, 1080),
+                    new Resolution(2560, 1440),
+                    new Resolution(1366, 768),
+                    new Resolution(1280, 720)
                 });
             }
 
